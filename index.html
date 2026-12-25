@@ -3521,6 +3521,110 @@ renderOrReplaceChart("chartCrossGenreCity", {
       };
       reader.readAsDataURL(file);
     }
+
+    // --- MUR "OSS" (Supabase) ---
+    function getYouTubeEmbedUrl(url) {
+      if (!url) return null;
+      try {
+        const u = new URL(url.trim());
+        let id = "";
+        if (u.hostname.includes("youtu.be")) {
+          id = u.pathname.replace("/", "").split("/")[0];
+        } else if (u.hostname.includes("youtube.com")) {
+          id = u.searchParams.get("v") || u.pathname.split("/embed/")[1]?.split("/")[0] || "";
+        }
+        return /^[a-zA-Z0-9_-]{11}$/.test(id)
+          ? `https://www.youtube-nocookie.com/embed/${id}`
+          : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function loadWallPosts(supabaseClient, isCoach, currentUserId) {
+      const feed = document.getElementById("mur-oss-feed");
+      const form = document.getElementById("mur-oss-form");
+      if (!feed) return;
+
+      if (form) form.style.display = isCoach ? "block" : "none";
+
+      const { data: posts, error } = await supabaseClient
+        .from("wall_posts")
+        .select("id, message, youtube_url, image_paths, created_at, wall_post_oss(user_id)")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        feed.textContent = "Impossible de charger le Mur Oss.";
+        return;
+      }
+
+      feed.innerHTML = "";
+      for (const post of posts || []) {
+        const card = document.createElement("article");
+        card.className = "mur-post-card";
+
+        const textEl = document.createElement("p");
+        textEl.textContent = post.message || "";
+        card.appendChild(textEl);
+
+        const embedUrl = getYouTubeEmbedUrl(post.youtube_url);
+        if (embedUrl) {
+          const iframe = document.createElement("iframe");
+          iframe.src = embedUrl;
+          iframe.loading = "lazy";
+          iframe.allowFullscreen = true;
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+          iframe.style.width = "100%";
+          iframe.style.aspectRatio = "16 / 9";
+          iframe.style.border = "0";
+          iframe.style.borderRadius = "8px";
+          card.appendChild(iframe);
+        }
+
+        if (Array.isArray(post.image_paths) && post.image_paths.length > 0) {
+          const gallery = document.createElement("div");
+          gallery.className = "mur-images";
+          for (const path of post.image_paths) {
+            const { data: signed } = await supabaseClient.storage
+              .from("wall-media")
+              .createSignedUrl(path, 3600);
+            if (signed?.signedUrl) {
+              const img = document.createElement("img");
+              img.src = signed.signedUrl;
+              img.alt = "Photo du Mur Oss";
+              img.loading = "lazy";
+              img.style.maxWidth = "100%";
+              img.style.borderRadius = "8px";
+              gallery.appendChild(img);
+            }
+          }
+          card.appendChild(gallery);
+        }
+
+        const ossList = post.wall_post_oss || [];
+        const hasOss = ossList.some(r => r.user_id === currentUserId);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `${hasOss ? "✓ Oss" : "Oss"} (${ossList.length})`;
+        btn.onclick = async () => {
+          if (hasOss) {
+            await supabaseClient
+              .from("wall_post_oss")
+              .delete()
+              .eq("post_id", post.id)
+              .eq("user_id", currentUserId);
+          } else {
+            await supabaseClient
+              .from("wall_post_oss")
+              .insert({ post_id: post.id, user_id: currentUserId });
+          }
+          loadWallPosts(supabaseClient, isCoach, currentUserId);
+        };
+        card.appendChild(btn);
+
+        feed.appendChild(card);
+      }
+    }
   </script>
 
 </body>
