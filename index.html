@@ -3259,11 +3259,12 @@
     function basculerOnglet(nom) {
       if ((nom === 'analytics' || nom === 'compta') && !loggedUserIsProf) return;
 
-      ["sectionDashboard", "sectionPlanning", "sectionMonProfil", "sectionClassement", "sectionCompta", "sectionAnalytics"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
+      ["sectionDashboard", "sectionPlanning", "sectionMonProfil", "sectionClassement", "sectionMur", "sectionCompta", "sectionAnalytics"].forEach(id => {
+        const sec = document.getElementById(id);
+        if (sec) sec.classList.add("hidden");
       });
 
-      ["tabDash", "tabPlan", "tabProf", "tabClass", "tabCompta", "tabAnalytics"].forEach(id => {
+      ["tabDash", "tabPlan", "tabProf", "tabClass", "tabMur", "tabCompta", "tabAnalytics"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.className = (id === "tabAnalytics" || id === "tabCompta")
           ? `btnProfOnly ${loggedUserIsProf ? '' : 'hidden'} px-4 py-2 rounded-xl bg-carbone border border-gold/40 text-gold font-bold text-xs hover:bg-gold/10`
@@ -3272,6 +3273,32 @@
 
       const activeBtnClass = "px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs";
 
+      if (nom === 'dashboard') {
+        document.getElementById("sectionDashboard")?.classList.remove("hidden");
+        document.getElementById("tabDash").className = activeBtnClass;
+      } else if (nom === 'planning') {
+        document.getElementById("sectionPlanning")?.classList.remove("hidden");
+        document.getElementById("tabPlan").className = activeBtnClass;
+      } else if (nom === 'monprofil') {
+        document.getElementById("sectionMonProfil")?.classList.remove("hidden");
+        document.getElementById("tabProf").className = activeBtnClass;
+      } else if (nom === 'classement') {
+        document.getElementById("sectionClassement")?.classList.remove("hidden");
+        document.getElementById("tabClass").className = activeBtnClass;
+      } else if (nom === 'mur') {
+        document.getElementById("sectionMur")?.classList.remove("hidden");
+        document.getElementById("tabMur").className = activeBtnClass;
+        if (typeof loadWallPosts === "function" && window.supabaseClient) {
+          loadWallPosts(window.supabaseClient, loggedUserIsProf, window.currentAuthUserId || null);
+        }
+      } else if (nom === 'compta') {
+        document.getElementById("sectionCompta")?.classList.remove("hidden");
+        document.getElementById("tabCompta").className = activeBtnClass;
+      } else if (nom === 'analytics') {
+        document.getElementById("sectionAnalytics")?.classList.remove("hidden");
+        document.getElementById("tabAnalytics").className = activeBtnClass;
+      }
+    }
       if (nom === 'dashboard') {
         document.getElementById("sectionDashboard").classList.remove("hidden");
         document.getElementById("tabDash").className = activeBtnClass;
