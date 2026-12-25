@@ -363,6 +363,26 @@
         </div>
 
         <!-- ========================================================= -->
+        <!-- ONGLET MUR "OSS"                                          -->
+        <!-- ========================================================= -->
+        <div id="sectionMur" class="hidden space-y-6">
+          <section id="mur-oss-section" class="card-luxe p-6 rounded-2xl space-y-4">
+            <h2 class="text-lg font-bold text-white">Mur Oss</h2>
+
+            <!-- Visible uniquement si l'utilisateur connecté est le coach -->
+            <form id="mur-oss-form" style="display:none;" class="space-y-3">
+              <textarea id="mur-message" placeholder="Message du coach..." required class="w-full p-3 rounded-xl bg-carbone border border-white/10 text-white"></textarea>
+              <input id="mur-youtube" type="url" placeholder="Lien YouTube (optionnel)" class="w-full p-3 rounded-xl bg-carbone border border-white/10 text-white" />
+              <input id="mur-images" type="file" accept="image/jpeg,image/png,image/webp" multiple class="text-xs text-gray-300" />
+              <div id="mur-tags-container"></div>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs">Publier</button>
+            </form>
+
+            <div id="mur-oss-feed" class="space-y-4"></div>
+          </section>
+        </div>
+        
+        <!-- ========================================================= -->
         <!-- ONGLET 1 : DASHBOARD & RADAR COMPLET DES 10 POINTS        -->
         <!-- ========================================================= -->
         <div id="sectionDashboard" class="space-y-8">
