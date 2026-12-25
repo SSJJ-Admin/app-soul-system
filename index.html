@@ -67,37 +67,23 @@
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   </script>
-  function getYouTubeEmbedUrl(url) {
-  if (!url) return null;
-  try {
-    const u = new URL(url.trim());
-    let id = "";
-    if (u.hostname.includes("youtu.be")) {
-      id = u.pathname.replace("/", "").split("/")[0];
-    } else if (u.hostname.includes("youtube.com")) {
-      id = u.searchParams.get("v") || u.pathname.split("/embed/")[1]?.split("/")[0] || "";
-    }
-    return /^[a-zA-Z0-9_-]{11}$/.test(id)
-      ? `https://www.youtube-nocookie.com/embed/${id}`
-      : null;
-  } catch {
-    return null;
-  }
-}    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            carbone: '#08090B',
-            anthracite: '#121418',
-            cardbg: '#181A1F',
-            gold: { light: '#F3E5AB', DEFAULT: '#D4AF37', dark: '#AA820A' },
-            silver: { light: '#F8FAFC', DEFAULT: '#CBD5E1', dark: '#64748B' }
-          }
+
+  <script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          carbone: '#08090B',
+          anthracite: '#121418',
+          cardbg: '#181A1F',
+          gold: { light: '#F3E5AB', DEFAULT: '#D4AF37', dark: '#AA820A' },
+          silver: { light: '#F8FAFC', DEFAULT: '#CBD5E1', dark: '#64748B' }
         }
       }
     }
-  </script>
+  };
+</script>
   <style>
     body {
       background-color: #08090B;
