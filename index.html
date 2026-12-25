@@ -57,15 +57,17 @@
     })();
   </script>
 
-  <script src="https://cdn.tailwindcss.com"></script>
+ <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://misbwkzgboxdmpdvxtgw.supabase.co";
-    const SUPABASE_ANON_KEY = "COLLEZ_ICI_VOTRE_CLE_PUBLIQUE_SUPABASE";
-    const PROF_MASTER_EMAIL = "huambachano.martin@gmail.com";
+    const SUPABASE_ANON_KEY = "VOTRE_CLE_PUBLIQUE_SUPABASE"; //sb_publishable_AEgLlB58IHihvXYhmziDaQ_npy7ez45    
+    const PROF_MASTER_EMAIL = "mh@soulsystem.net";
     const INSCRIPTIONS_DRIVE_URL = "https://drive.google.com/drive/folders/11A-Gsoos00W2sFCkydkVUTQKZeiJ69TD";
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.supabaseClient = supabaseClient;
   </script>
 
   <script>
