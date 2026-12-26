@@ -1550,17 +1550,7 @@
           selectProf.appendChild(opt2);
         });
 
-        actualiserCarteCoachPourEleves();
-        genererClassement();
-      }
-
-     listeSessions = (data && Array.isArray(data.sessions)) ? data.sessions : [];
-      listeEcrituresCompta = (data && Array.isArray(data.ecritures)) ? data.ecritures : [];
-      driveFilesPending = (data && Array.isArray(data.driveFilesPending)) ? data.driveFilesPending : [];
-
-      localStorage.removeItem("ssjj_auth_pin");
-
-      if (window.supabaseClient?.auth) {
+        if (window.supabaseClient?.auth) {
         window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
           const session = sessionData?.session || null;
           if (typeof applySupabaseSession === "function") {
@@ -1574,10 +1564,11 @@
             actualiserTableauComptaEtApprovals();
             actualiserGraphiquesAnalytics();
           }
+          afficherSessionsPlanning();
         });
+      } else {
+        afficherSessionsPlanning();
       }
-
-      afficherSessionsPlanning();
     }
 
     function synchroniserProfilFamilleDepuisEmail(email, isCoach) {
