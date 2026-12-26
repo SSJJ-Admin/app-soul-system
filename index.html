@@ -1568,15 +1568,15 @@
           if (typeof applySupabaseSession === "function") {
             applySupabaseSession(session);
           }
+          if (session?.user) {
+            reconstruireEspaceFamille();
+            changerEleve();
+            actualiserAlerteBarrettes();
+            verifierAnniversairesDuJour();
+            actualiserTableauComptaEtApprovals();
+            actualiserGraphiquesAnalytics();
+          }
         });
-      }
-      } else {
-        reconstruireEspaceFamille();
-        changerEleve();
-        actualiserAlerteBarrettes();
-        verifierAnniversairesDuJour();
-        actualiserTableauComptaEtApprovals();
-        actualiserGraphiquesAnalytics();
       }
 
       afficherSessionsPlanning();
