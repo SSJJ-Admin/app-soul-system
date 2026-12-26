@@ -1502,16 +1502,14 @@
       const oldScript = document.getElementById("sheetsJsonpScript");
       if (oldScript) oldScript.remove();
 
-      const script = document.createElement('script');
-      script.id = "sheetsJsonpScript";
-      script.src = GOOGLE_SHEETS_API_URL + "?callback=traiterSheetsData&t=" + Date.now();
-      script.onerror = function() {
-        badge.textContent = "⚠️ Hors ligne";
-        authBanner.textContent = "⚠️ Impossible de joindre la base des adhérents. Vérifiez votre connexion.";
-        authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-red-500/15 text-red-300 border border-red-500/40";
-      };
-      document.body.appendChild(script);
-    }
+     if (typeof GOOGLE_SHEETS_API_URL === "undefined" || !GOOGLE_SHEETS_API_URL) {
+        if (typeof badge !== "undefined" && badge) badge.textContent = "Supabase actif";
+        if (typeof authBanner !== "undefined" && authBanner) {
+          authBanner.textContent = "Connexion sécurisée par mot de passe (Supabase Auth)";
+          authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
+        }
+        return;
+      }
 
     function traiterSheetsData(data) {
       const badge = document.getElementById("syncStatusBadge");
@@ -3017,38 +3015,68 @@
     }
 
     async function enregistrerStatsSparring() {
-      actualiserRadarDepuisInputs();
-      const btn = document.getElementById("btnSaveSparring");
-      const p = document.getElementById("periodeSelector").value;
-      const suffix = p === 'm1' ? '_M1' : (p === 'cumul' ? '_CUMUL' : '');
+  if (typeof actualiserRadarDepuisInputs === "function") {
+    actualiserRadarDepuisInputs();
+  }
 
-      const updates = {};
-      updates['TD_WIN' + suffix] = parseInt(document.getElementById('tdWin').value) || 0;
-      updates['TD_LOSS' + suffix] = parseInt(document.getElementById('tdLoss').value) || 0;
-      updates['PULL_WIN' + suffix] = parseInt(document.getElementById('pullWin').value) || 0;
-      updates['PULL_LOSS' + suffix] = parseInt(document.getElementById('pullLoss').value) || 0;
-      updates['PASS_WIN' + suffix] = parseInt(document.getElementById('passWin').value) || 0;
-      updates['PASS_LOSS' + suffix] = parseInt(document.getElementById('passLoss').value) || 0;
-      updates['MOUNT_WIN' + suffix] = parseInt(document.getElementById('mountWin').value) || 0;
-      updates['MOUNT_LOSS' + suffix] = parseInt(document.getElementById('mountLoss').value) || 0;
-      updates['SIDE_WIN' + suffix] = parseInt(document.getElementById('sideWin').value) || 0;
-      updates['SIDE_LOSS' + suffix] = parseInt(document.getElementById('sideLoss').value) || 0;
-      updates['NS_WIN' + suffix] = parseInt(document.getElementById('nsWin').value) || 0;
-      updates['NS_LOSS' + suffix] = parseInt(document.getElementById('nsLoss').value) || 0;
-      updates['GUARD_CTRL_WIN' + suffix] = parseInt(document.getElementById('guardCtrlWin').value) || 0;
-      updates['GUARD_CTRL_LOSS' + suffix] = parseInt(document.getElementById('guardCtrlLoss').value) || 0;
-      updates['ESC_WIN' + suffix] = parseInt(document.getElementById('escWin').value) || 0;
-      updates['ESC_LOSS' + suffix] = parseInt(document.getElementById('escLoss').value) || 0;
-      updates['SWP_WIN' + suffix] = parseInt(document.getElementById('swpWin').value) || 0;
-      updates['SWP_LOSS' + suffix] = parseInt(document.getElementById('swpLoss').value) || 0;
-      updates['SUB_WIN' + suffix] = parseInt(document.getElementById('subWin').value) || 0;
-      updates['SUB_LOSS' + suffix] = parseInt(document.getElementById('subLoss').value) || 0;
+  const btn = document.getElementById("btnSaveSparring");
+  const periodeEl = document.getElementById("periodeSelector");
+  const p = periodeEl ? periodeEl.value : "courant";
+  const suffix = p === "m1" ? "_M1" : (p === "cumul" ? "_CUMUL" : "");
+  const periodeKey = suffix ? suffix.slice(1).toLowerCase() : "courant";
 
-      const ok = await envoyerMiseAJourSheets(updates, btn, "💾 Enregistrer mes statistiques Sparring");
-      if (ok) {
-        alert("✅ Statistiques Sparring enregistrées !");
-      }
-    }
+  const readInt = (id) => parseInt(document.getElementById(id)?.value, 10) || 0;
+
+  const updates = {
+    ["TD_WIN" + suffix]: readInt("tdWin"),
+    ["TD_LOSS" + suffix]: readInt("tdLoss"),
+    ["PULL_WIN" + suffix]: readInt("pullWin"),
+    ["PULL_LOSS" + suffix]: readInt("pullLoss"),
+    ["PASS_WIN" + suffix]: readInt("passWin"),
+    ["PASS_LOSS" + suffix]: readInt("passLoss"),
+    ["MOUNT_WIN" + suffix]: readInt("mountWin"),
+    ["MOUNT_LOSS" + suffix]: readInt("mountLoss"),
+    ["SIDE_WIN" + suffix]: readInt("sideWin"),
+    ["SIDE_LOSS" + suffix]: readInt("sideLoss"),
+    ["NS_WIN" + suffix]: readInt("nsWin"),
+    ["NS_LOSS" + suffix]: readInt("nsLoss"),
+    ["GUARD_CTRL_WIN" + suffix]: readInt("guardCtrlWin"),
+    ["GUARD_CTRL_LOSS" + suffix]: readInt("guardCtrlLoss"),
+    ["ESC_WIN" + suffix]: readInt("escWin"),
+    ["ESC_LOSS" + suffix]: readInt("escLoss"),
+    ["SWP_WIN" + suffix]: readInt("swpWin"),
+    ["SWP_LOSS" + suffix]: readInt("swpLoss"),
+    ["SUB_WIN" + suffix]: readInt("subWin"),
+    ["SUB_LOSS" + suffix]: readInt("subLoss")
+  };
+
+  const { data: authData, error: authErr } = await window.supabaseClient.auth.getUser();
+  const userId = authData?.user?.id;
+  if (authErr || !userId) {
+    alert("⚠️ Session expirée, reconnectez-vous.");
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  try {
+    const { error } = await window.supabaseClient
+      .from("sparring_stats")
+      .upsert({
+        user_id: userId,
+        periode: periodeKey,
+        payload: updates,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id,periode" });
+
+    if (error) throw error;
+    localStorage.removeItem("ssjj_sparring_draft_" + periodeKey);
+    alert("✅ Statistiques Sparring enregistrées !");
+  } catch (err) {
+    alert("❌ Erreur d'enregistrement : " + (err?.message || err));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 
     async function sauvegarderProfilSheets() {
       if (!loggedUserIsProf) return;
