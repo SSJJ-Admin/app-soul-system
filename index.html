@@ -674,7 +674,7 @@
               </select>
             </div>
 
-            <!-- GESTION DU GRADE, CODE PIN & ACTIVATION COMPTE (HEAD COACH UNIQUEMENT) -->
+            <!-- GESTION DU GRADE & STATUT COMPTE (HEAD COACH UNIQUEMENT) -->
             <div id="boxGradeEditCoach" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
               
               <div class="bg-carbone/80 p-4 rounded-xl border border-gold/40 flex flex-col justify-between gap-3">
@@ -705,10 +705,10 @@
                 </div>
               </div>
 
-              <div class="bg-carbone/80 p-4 rounded-xl border border-red-500/30 flex flex-col justify-between gap-3">
+            <div class="bg-carbone/80 p-4 rounded-xl border border-red-500/30 flex flex-col justify-between gap-3">
                 <div>
-                  <h3 class="text-xs font-bold text-red-400 uppercase">2. Sécurité PIN, Facturation & Activation Manuelle</h3>
-                  <p class="text-[10px] text-gray-400">Activez manuellement un élève, offrez son inscription ou gérez son PIN</p>
+                  <h3 class="text-xs font-bold text-red-400 uppercase">2. Facturation & Activation Manuelle</h3>
+                  <p class="text-[10px] text-gray-400">Activez manuellement un élève ou offrez son inscription (accès géré via Supabase Auth)</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <button onclick="ouvrirModalFacturation(currentEleveIndex)" class="px-3 py-2 rounded-lg font-extrabold bg-gold text-black hover:bg-gold-light transition">
@@ -719,9 +719,6 @@
                   </button>
                   <button id="btnToggleBloqueAcces" onclick="basculerBlocageMembre('BLOQUE_ACCES')" class="px-3 py-2 rounded-lg font-bold border transition">
                     🟢 Compte : Actif
-                  </button>
-                  <button onclick="reinitialiserPinParProf()" class="px-3 py-2 rounded-lg font-bold bg-carbone border border-gold/40 text-gold hover:bg-gold/10 transition">
-                    🔑 PIN
                   </button>
                 </div>
               </div>
@@ -1521,12 +1518,12 @@
       const authBanner = document.getElementById("authStatusBanner");
       const rawList = Array.isArray(data) ? data : (data && data.eleves ? data.eleves : []);
       
-      if (rawList.length > 0) {
+     if (rawList.length > 0) {
         listeEleves = rawList.filter(e => getVal(e, ['NOM', 'PRENOM', 'Nom', 'Prenom']) !== "");
         badge.textContent = `🟢 Connecté (${listeEleves.length} membres)`;
         document.getElementById("totalElevesCount").textContent = `${listeEleves.length} inscrits`;
 
-        authBanner.textContent = "🟢 Base adhérents synchronisée — Entrez votre email et votre PIN";
+        authBanner.textContent = "🟢 Base adhérents synchronisée — Connexion par email et mot de passe";
         authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
 
         const selectDash = document.getElementById("eleveSelect");
@@ -1559,20 +1556,20 @@
         genererClassement();
       }
 
-      listeSessions = (data && Array.isArray(data.sessions)) ? data.sessions : [];
+     listeSessions = (data && Array.isArray(data.sessions)) ? data.sessions : [];
       listeEcrituresCompta = (data && Array.isArray(data.ecritures)) ? data.ecritures : [];
       driveFilesPending = (data && Array.isArray(data.driveFilesPending)) ? data.driveFilesPending : [];
 
       localStorage.removeItem("ssjj_auth_pin");
 
-if (window.supabaseClient?.auth) {
-  const { data } = await window.supabaseClient.auth.getSession();
-  if (data?.session?.user) {
-    await applySupabaseSession(data.session);
-  } else {
-    await applySupabaseSession(null);
-  }
-}
+      if (window.supabaseClient?.auth) {
+        window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
+          const session = sessionData?.session || null;
+          if (typeof applySupabaseSession === "function") {
+            applySupabaseSession(session);
+          }
+        });
+      }
       } else {
         reconstruireEspaceFamille();
         changerEleve();
@@ -1585,84 +1582,22 @@ if (window.supabaseClient?.auth) {
       afficherSessionsPlanning();
     }
 
-    // =========================================================
-    // AUTHENTIFICATION SÉCURISÉE & GESTION FAMILLE
-    // =========================================================
-    function basculerModeAuth(mode) {
-      if (mode === 'setupPin') {
-        document.getElementById("loginForm").classList.add("hidden");
-        document.getElementById("setupPinForm").classList.remove("hidden");
-        const typedEmail = document.getElementById("loginEmailInput").value.trim();
-        if (typedEmail) document.getElementById("setupEmailInput").value = typedEmail;
-      } else {
-        document.getElementById("setupPinForm").classList.add("hidden");
-        document.getElementById("loginForm").classList.remove("hidden");
-      }
-    }
-
-    function tenterConnexion(e) {
-      e.preventDefault();
-      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
-      const pin = document.getElementById("loginPinInput").value.trim();
-      authentifierAvecIdentifiants(email, pin, false);
-    }
-
-    function authentifierAvecIdentifiants(email, pin, silencieux) {
-      if (listeEleves.length === 0) {
-        if (!silencieux) alert("⏳ Chargement de la base en cours, réessayez dans 2 secondes.");
-        return;
-      }
+    function synchroniserProfilFamilleDepuisEmail(email, isCoach) {
+      const normalizedEmail = String(email || "").trim().toLowerCase();
+      if (!normalizedEmail || !Array.isArray(listeEleves)) return;
 
       const matchingMembers = listeEleves
         .map((el, idx) => ({ el, idx }))
-        .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === email);
+        .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === normalizedEmail);
 
-       {
-        if (!silencieux) {
-          alert("❌ Adresse email introuvable dans la liste des adhérents du club.");
-        } else {
-          localStorage.removeItem("ssjj_auth_email");
-          localStorage.removeItem("ssjj_auth_pin");
-        }
-        return;
-      }
-
-      const storedPins = matchingMembers
-        .map(({ el }) => String(getVal(el, ['CODE_PIN'], '')).trim())
-        .filter(Boolean);
-
-      if (storedPins.length === 0) {
-        if (!silencieux) {
-          alert("🔑 Aucun code PIN n'est encore activé pour cette adresse email.\nVeuillez créer votre code PIN à 4 chiffres.");
-          basculerModeAuth('setupPin');
-          document.getElementById("setupEmailInput").value = email;
-        }
-        return;
-      }
-
-      if (!storedPins.includes(pin)) {
-        if (!silencieux) {
-          alert("🚫 Code PIN incorrect.");
-        } else {
-          localStorage.removeItem("ssjj_auth_email");
-        }
-        return;
-      }
-
-      loggedUserEmail = email;
-      localStorage.setItem("ssjj_auth_email", email);
-      localStorage.setItem("ssjj_auth_pin", pin);
-
-      const isProfAccount = (email === PROF_MASTER_EMAIL) || matchingMembers.some(({ el }) =>
-        String(getVal(el, ['ROLE'], '')).toLowerCase().includes('prof') ||
-        String(getVal(el, ['NOM'], '')).toLowerCase().includes('huambachano')
-      );
-
-      loggedUserIsProf = isProfAccount;
+      loggedUserEmail = normalizedEmail;
+      loggedUserIsProf = Boolean(isCoach);
       familyMemberIndices = matchingMembers.map(m => m.idx);
 
+      if (familyMemberIndices.length === 0) return;
+
       let defaultIdx = familyMemberIndices[0];
-      if (!isProfAccount && familyMemberIndices.length > 1) {
+      if (!loggedUserIsProf && familyMemberIndices.length > 1) {
         const parentEntry = matchingMembers.find(({ el }) => {
           const age = calculerAge(getVal(el, ['DATE_NAISSANCE'], ''));
           return age === null || age >= 18;
@@ -1671,74 +1606,17 @@ if (window.supabaseClient?.auth) {
       }
 
       currentEleveIndex = defaultIdx;
-      document.getElementById("eleveSelect").value = String(defaultIdx);
-      document.getElementById("eleveSelectProfil").value = String(defaultIdx);
+      const sel1 = document.getElementById("eleveSelect");
+      const sel2 = document.getElementById("eleveSelectProfil");
+      if (sel1) sel1.value = String(defaultIdx);
+      if (sel2) sel2.value = String(defaultIdx);
 
-      document.getElementById("authGateScreen").classList.add("hidden");
-      document.getElementById("authenticatedShell").classList.remove("hidden");
-
-      appliquerDroitsSession();
-      reconstruireEspaceFamille();
-      changerEleve();
-      actualiserTableauComptaEtApprovals();
+      if (typeof reconstruireEspaceFamille === "function") reconstruireEspaceFamille();
+      if (typeof changerEleve === "function") changerEleve();
+      if (typeof actualiserTableauComptaEtApprovals === "function") actualiserTableauComptaEtApprovals();
     }
 
-    async function enregistrerNouveauPin(e) {
-      e.preventDefault();
-      const email = document.getElementById("setupEmailInput").value.trim().toLowerCase();
-      const pin1 = document.getElementById("setupPin1").value.trim();
-      const pin2 = document.getElementById("setupPin2").value.trim();
-
-      if (!/^\d{4}$/.test(pin1)) {
-        alert("⚠️ Le code PIN doit contenir exactement 4 chiffres.");
-        return;
-      }
-      if (pin1 !== pin2) {
-        alert("⚠️ Les deux codes PIN ne correspondent pas.");
-        return;
-      }
-
-      const matchingMembers = listeEleves.filter(el =>
-        String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === email
-      );
-
-      if (matchingMembers.length === 0) {
-        alert("❌ Cette adresse email n'est pas enregistrée dans le fichier des adhérents du club.");
-        return;
-      }
-
-      const btn = document.getElementById("btnSetupPinSubmit");
-      btn.disabled = true;
-      btn.textContent = "⏳ Enregistrement du PIN...";
-
-      try {
-        await fetch(GOOGLE_SHEETS_API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "setPin",
-            email: email,
-            pin: pin1
-          })
-        });
-
-        matchingMembers.forEach(el => {
-          el.CODE_PIN = pin1;
-          el.HAS_PIN = "OUI";
-        });
-
-        alert("✅ Votre Code PIN a été activé ! Connexion en cours...");
-        authentifierAvecIdentifiants(email, pin1, false);
-      } catch (err) {
-        alert("❌ Erreur réseau : " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "✅ Activer mon Code PIN & Entrer";
-      }
-    }
-
-   async function deconnecterUtilisateur() {
+ async function deconnecterUtilisateur() {
       loggedUserEmail = "";
       loggedUserIsProf = false;
       familyMemberIndices = [];
@@ -1752,7 +1630,8 @@ if (window.supabaseClient?.auth) {
       const passInput = document.getElementById("loginPasswordInput");
       if (passInput) passInput.value = "";
 
-      document.getElementById("authenticatedShell")?.classList.add("hidden");
+      const shell = document.getElementById("authenticatedShell") || document.getElementById("appShell");
+      shell?.classList.add("hidden");
       document.getElementById("authGateScreen")?.classList.remove("hidden");
     }
 
@@ -2316,7 +2195,7 @@ if (window.supabaseClient?.auth) {
       const age = calculerAge(dob);
       const categorie = (age !== null && age < 12) ? "Enfant" : ((age !== null && age < 16) ? "Ados" : "Adulte");
 
-      const newMember = {
+     const newMember = {
         PRENOM: prenom,
         NOM: nom,
         GENRE: genre,
@@ -2326,17 +2205,16 @@ if (window.supabaseClient?.auth) {
         TELEPHONE: getVal(parentEl, ['TELEPHONE'], ''),
         ADRESSE: getVal(parentEl, ['ADRESSE'], ''),
         VILLE: getVal(parentEl, ['VILLE'], ''),
-        CEINTURE_ACTuELLE: "Ceinture Blanche",
+        CEINTURE_ACTUELLE: "Ceinture Blanche",
         BARRETTES: 0,
         TOTAL_COURS: 0,
         LICENCE_CFJJB: "En cours",
         STATUT_INSCRIPTION: "En attente",
         ROLE: "Élève",
         BLOQUE_COURS: "OUI",
-        BLOQUE_ACCES: "OUI",
-        CODE_PIN: parentPin
+        BLOQUE_ACCES: "OUI"
       };
-
+      
       const btn = document.getElementById("btnSaveChildSubmit");
       btn.disabled = true;
       btn.textContent = "⏳ Ajout en cours...";
@@ -2365,34 +2243,6 @@ if (window.supabaseClient?.auth) {
       } finally {
         btn.disabled = false;
         btn.textContent = "➕ Ajouter l'Enfant";
-      }
-    }
-
-    async function reinitialiserPinParProf() {
-      if (!loggedUserIsProf) return;
-      const el = listeEleves[currentEleveIndex];
-      if (!el) return;
-      const prenom = getVal(el, ['PRENOM'], '');
-      const nom = getVal(el, ['NOM'], '');
-      const email = getVal(el, ['EMAIL'], '');
-      const currentPin = String(getVal(el, ['CODE_PIN'], '')).trim();
-
-      const nouveauPin = prompt(
-        `Gestion Code PIN pour ${prenom} ${nom} (${email || "Sans email"})\n` +
-        `PIN actuel : ${currentPin || "Non défini"}\n\n` +
-        `Entrez un nouveau code PIN à 4 chiffres :`,
-        currentPin || ""
-      );
-
-      if (nouveauPin === null) return;
-      if (!/^\d{4}$/.test(nouveauPin.trim())) {
-        alert("⚠️ Le code PIN doit comporter exactement 4 chiffres.");
-        return;
-      }
-
-      const ok = await envoyerMiseAJourSheets({ CODE_PIN: nouveauPin.trim(), HAS_PIN: "OUI" }, null, "");
-      if (ok) {
-        alert(`🔑 Code PIN mis à jour (${nouveauPin.trim()}) pour ${prenom} ${nom}.`);
       }
     }
 
