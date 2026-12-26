@@ -1563,12 +1563,16 @@
       listeEcrituresCompta = (data && Array.isArray(data.ecritures)) ? data.ecritures : [];
       driveFilesPending = (data && Array.isArray(data.driveFilesPending)) ? data.driveFilesPending : [];
 
-      if (!loggedUserEmail) {
-        const savedEmail = localStorage.getItem("ssjj_auth_email");
-        const savedPin = localStorage.getItem("ssjj_auth_pin");
-        if (savedEmail && savedPin) {
-          authentifierAvecIdentifiants(savedEmail, savedPin, true);
-        }
+      localStorage.removeItem("ssjj_auth_pin");
+
+if (window.supabaseClient?.auth) {
+  const { data } = await window.supabaseClient.auth.getSession();
+  if (data?.session?.user) {
+    await applySupabaseSession(data.session);
+  } else {
+    await applySupabaseSession(null);
+  }
+}
       } else {
         reconstruireEspaceFamille();
         changerEleve();
