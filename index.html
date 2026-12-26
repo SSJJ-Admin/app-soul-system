@@ -149,7 +149,7 @@
 <body class="min-h-screen flex flex-col justify-between p-4 md:p-8">
 
   <!-- ========================================================= -->
-  <!-- ÉCRAN DE CONNEXION SÉCURISÉ (EMAIL + CODE PIN À 4 CHIFFRES) -->
+  <!-- ÉCRAN DE CONNEXION SÉCURISÉ (SUPABASE AUTH : EMAIL + MDP) -->
   <!-- ========================================================= -->
   <div id="authGateScreen" class="min-h-[82vh] flex items-center justify-center p-2">
     <div class="card-luxe w-full max-w-md rounded-3xl p-7 md:p-9 space-y-6 border border-gold/40 shadow-2xl">
@@ -161,68 +161,48 @@
         </div>
       </div>
 
-      <div id="authStatusBanner" class="text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30">
-        ⏳ Synchronisation de la base des adhérents...
+      <div id="authStatusBanner" class="text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+        Connexion sécurisée par mot de passe (Supabase Auth)
       </div>
 
-      <!-- FORMULAIRE 1 : CONNEXION -->
-      <form id="loginForm" onsubmit="tenterConnexion(event)" class="space-y-4">
+      <!-- FORMULAIRE UNIQUE : CONNEXION SUPABASE -->
+      <form id="loginForm" class="space-y-4" novalidate>
         <div>
-          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Adresse Email enregistrée au club</label>
-          <input type="email" id="loginEmailInput" required placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
+          <label for="loginEmailInput" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">
+            Adresse Email enregistrée au club
+          </label>
+          <input
+            type="email"
+            id="loginEmailInput"
+            required
+            autocomplete="email"
+            placeholder="mh@soulsystem.net"
+            class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold"
+          >
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Code PIN Personnel (4 chiffres)</label>
-          <input type="password" id="loginPinInput" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-center text-xl tracking-[0.6em] text-gold font-extrabold focus:outline-none focus:border-gold">
+          <label for="loginPasswordInput" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">
+            Mot de passe
+          </label>
+          <input
+            type="password"
+            id="loginPasswordInput"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold"
+          >
         </div>
+
+        <p id="authErrorMsg" class="hidden text-xs text-red-400 font-semibold bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></p>
 
         <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-xl bg-gold text-black font-extrabold text-xs uppercase tracking-wider hover:bg-gold-light transition shadow-lg">
           🔐 Se Connecter à mon Espace
         </button>
-
-        <div class="text-center pt-1">
-          <button type="button" onclick="basculerModeAuth('setupPin')" class="text-xs text-gold hover:underline font-semibold">
-            Première connexion ou PIN oublié ? Définir mon Code PIN →
-          </button>
-        </div>
-      </form>
-
-      <!-- FORMULAIRE 2 : CRÉATION / RÉINITIALISATION CODE PIN -->
-      <form id="setupPinForm" onsubmit="enregistrerNouveauPin(event)" class="hidden space-y-4">
-        <div class="bg-carbone/80 p-3 rounded-xl border border-white/10 text-[11px] text-gray-300">
-          Renseignez l'adresse email enregistrée lors de votre inscription au club afin d'activer votre code PIN à 4 chiffres.
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Email Adhérent / Parent</label>
-          <input type="email" id="setupEmailInput" required placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-gray-300 uppercase mb-1">Nouveau PIN (4 chiffres)</label>
-            <input type="password" id="setupPin1" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.4em] text-gold font-extrabold">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-gray-300 uppercase mb-1">Confirmer le PIN</label>
-            <input type="password" id="setupPin2" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.4em] text-gold font-extrabold">
-          </div>
-        </div>
-
-        <button type="submit" id="btnSetupPinSubmit" class="w-full py-3.5 rounded-xl bg-emerald-500 text-black font-extrabold text-xs uppercase tracking-wider hover:bg-emerald-400 transition shadow-lg">
-          ✅ Activer mon Code PIN & Entrer
-        </button>
-
-        <div class="text-center pt-1">
-          <button type="button" onclick="basculerModeAuth('login')" class="text-xs text-gray-400 hover:text-white font-semibold">
-            ← Retour à la connexion
-          </button>
-        </div>
       </form>
     </div>
   </div>
-
   <!-- ========================================================= -->
   <!-- APPLICATION PRINCIPALE (AFFICHÉE APRÈS AUTHENTIFICATION)  -->
   <!-- ========================================================= -->
