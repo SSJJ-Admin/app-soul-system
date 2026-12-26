@@ -1501,7 +1501,7 @@
       const oldScript = document.getElementById("sheetsJsonpScript");
       if (oldScript) oldScript.remove();
 
-     if (typeof GOOGLE_SHEETS_API_URL === "undefined" || !GOOGLE_SHEETS_API_URL) {
+      if (typeof GOOGLE_SHEETS_API_URL === "undefined" || !GOOGLE_SHEETS_API_URL) {
         if (typeof badge !== "undefined" && badge) badge.textContent = "Supabase actif";
         if (typeof authBanner !== "undefined" && authBanner) {
           authBanner.textContent = "Connexion sécurisée par mot de passe (Supabase Auth)";
@@ -1509,6 +1509,7 @@
         }
         return;
       }
+    }
 
     function traiterSheetsData(data) {
       const badge = document.getElementById("syncStatusBadge");
