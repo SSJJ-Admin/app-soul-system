@@ -1617,7 +1617,7 @@ if (window.supabaseClient?.auth) {
         .map((el, idx) => ({ el, idx }))
         .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === email);
 
-      if (matchingMembers.length === 0) {
+       {
         if (!silencieux) {
           alert("❌ Adresse email introuvable dans la liste des adhérents du club.");
         } else {
@@ -1645,7 +1645,6 @@ if (window.supabaseClient?.auth) {
           alert("🚫 Code PIN incorrect.");
         } else {
           localStorage.removeItem("ssjj_auth_email");
-          localStorage.removeItem("ssjj_auth_pin");
         }
         return;
       }
@@ -1739,16 +1738,22 @@ if (window.supabaseClient?.auth) {
       }
     }
 
-    function deconnecterUtilisateur() {
+   async function deconnecterUtilisateur() {
       loggedUserEmail = "";
       loggedUserIsProf = false;
       familyMemberIndices = [];
       localStorage.removeItem("ssjj_auth_email");
       localStorage.removeItem("ssjj_auth_pin");
 
-      document.getElementById("loginPinInput").value = "";
-      document.getElementById("authenticatedShell").classList.add("hidden");
-      document.getElementById("authGateScreen").classList.remove("hidden");
+      if (window.supabaseClient?.auth) {
+        await window.supabaseClient.auth.signOut();
+      }
+
+      const passInput = document.getElementById("loginPasswordInput");
+      if (passInput) passInput.value = "";
+
+      document.getElementById("authenticatedShell")?.classList.add("hidden");
+      document.getElementById("authGateScreen")?.classList.remove("hidden");
     }
 
     function appliquerDroitsSession() {
@@ -2308,7 +2313,6 @@ if (window.supabaseClient?.auth) {
       if (!prenom || !nom || !dob) return;
 
       const parentEl = listeEleves[currentEleveIndex] || {};
-      const parentPin = localStorage.getItem("ssjj_auth_pin") || String(getVal(parentEl, ['CODE_PIN'], '')).trim();
       const age = calculerAge(dob);
       const categorie = (age !== null && age < 12) ? "Enfant" : ((age !== null && age < 16) ? "Ados" : "Adulte");
 
