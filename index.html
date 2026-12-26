@@ -1551,23 +1551,24 @@
         });
 
         if (window.supabaseClient?.auth) {
-        window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
-          const session = sessionData?.session || null;
-          if (typeof applySupabaseSession === "function") {
-            applySupabaseSession(session);
-          }
-          if (session?.user) {
-            reconstruireEspaceFamille();
-            changerEleve();
-            actualiserAlerteBarrettes();
-            verifierAnniversairesDuJour();
-            actualiserTableauComptaEtApprovals();
-            actualiserGraphiquesAnalytics();
-          }
+          window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
+            const session = sessionData?.session || null;
+            if (typeof applySupabaseSession === "function") {
+              applySupabaseSession(session);
+            }
+            if (session?.user) {
+              reconstruireEspaceFamille();
+              changerEleve();
+              actualiserAlerteBarrettes();
+              verifierAnniversairesDuJour();
+              actualiserTableauComptaEtApprovals();
+              actualiserGraphiquesAnalytics();
+            }
+            afficherSessionsPlanning();
+          });
+        } else {
           afficherSessionsPlanning();
-        });
-      } else {
-        afficherSessionsPlanning();
+        }
       }
     }
 
