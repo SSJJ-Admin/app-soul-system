@@ -1531,7 +1531,7 @@
         listeEleves.forEach((eleve, index) => {
           const prenom = getVal(eleve, ['PRENOM', 'Prenom'], '');
           const nom = getVal(eleve, ['NOM', 'Nom'], '');
-          const ceinture = getVal(eleve, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
+          const ceinture = getVal(eleve, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
           const barrettes = parseInt(getVal(eleve, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
           const bCours = isOui(getVal(eleve, ['BLOQUE_COURS'], 'NON'));
           const bAcces = isOui(getVal(eleve, ['BLOQUE_ACCES'], 'NON'));
@@ -2116,7 +2116,7 @@
         const el = listeEleves[idx];
         const prenom = getVal(el, ['PRENOM'], '');
         const nom = getVal(el, ['NOM'], '');
-        const ceinture = getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Blanche');
+        const ceinture = getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Blanche');
         const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
         const age = calculerAge(getVal(el, ['DATE_NAISSANCE'], ''));
         const catLabel = age !== null ? `${age} ans` : getVal(el, ['CATEGORIE'], 'Membre');
@@ -2248,7 +2248,7 @@
       const prenom = getVal(coach, ['PRENOM'], 'Martin');
       const nom = getVal(coach, ['NOM'], 'Huambachano');
       const fullName = `${prenom} ${nom}`.trim();
-      const ceinture = getVal(coach, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Marron');
+      const ceinture = getVal(coach, ['CEINTURE_ACTUELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Marron');
       const barrettes = parseInt(getVal(coach, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
       const dob = getVal(coach, ['DATE_NAISSANCE'], 'Non renseignée');
       const tel = getVal(coach, ['TELEPHONE'], 'Non renseigné');
@@ -2284,7 +2284,7 @@
           const prenom = getVal(el, ['PRENOM'], '');
           const nom = getVal(el, ['NOM'], '');
           const age = calculerAge(dob);
-          const ceinture = getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Blanche');
+          const ceinture = getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Blanche');
           const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
           anniversaires.push(`🎉 <strong>${prenom} ${nom}</strong> fête ses <strong>${age} ans</strong> aujourd'hui — <span class="text-gold">${ceinture} (${barrettes} barrette(s))</span>`);
         }
@@ -2715,7 +2715,7 @@
         const prenom = getVal(el, ['PRENOM', 'Prenom'], 'Élève');
         const nom = getVal(el, ['NOM', 'Nom'], '');
         const fullName = `${prenom} ${nom}`.trim();
-        const ceinture = getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
+        const ceinture = getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
         const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
         const cours = parseInt(getVal(el, ['TOTAL_COURS', 'COURS'], 0)) || 0;
         const estPreInscrit = inscritsLower.includes(fullName.toLowerCase());
@@ -2823,7 +2823,7 @@
       const prenom = getVal(el, ['PRENOM', 'Prenom'], 'Membre');
       const nom = getVal(el, ['NOM', 'Nom'], '');
       const fullName = `${prenom} ${nom}`.trim();
-      const ceintureRaw = String(getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche'));
+      const ceintureRaw = String(getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche'));
       const barrettes = Math.min(4, Math.max(0, parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0));
       const cours = parseInt(getVal(el, ['TOTAL_COURS', 'COURS'], 0)) || 0;
       const role = getVal(el, ['ROLE', 'Role'], 'Élève');
@@ -3110,7 +3110,8 @@
 
       ["tabDash", "tabPlan", "tabProf", "tabClass", "tabMur", "tabCompta", "tabAnalytics"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.className = (id === "tabAnalytics" || id === "tabCompta")
+        if (!el) return;
+        el.className = (id === "tabAnalytics" || id === "tabCompta")
           ? `btnProfOnly ${loggedUserIsProf ? '' : 'hidden'} px-4 py-2 rounded-xl bg-carbone border border-gold/40 text-gold font-bold text-xs hover:bg-gold/10`
           : "px-4 py-2 rounded-xl bg-carbone border border-white/10 text-gray-300 font-bold text-xs hover:border-gold";
       });
@@ -3119,51 +3120,43 @@
 
       if (nom === 'dashboard') {
         document.getElementById("sectionDashboard")?.classList.remove("hidden");
-        document.getElementById("tabDash").className = activeBtnClass;
+        const tab = document.getElementById("tabDash");
+        if (tab) tab.className = activeBtnClass;
       } else if (nom === 'planning') {
         document.getElementById("sectionPlanning")?.classList.remove("hidden");
-        document.getElementById("tabPlan").className = activeBtnClass;
+        const tab = document.getElementById("tabPlan");
+        if (tab) tab.className = activeBtnClass;
       } else if (nom === 'monprofil') {
         document.getElementById("sectionMonProfil")?.classList.remove("hidden");
-        document.getElementById("tabProf").className = activeBtnClass;
+        const tab = document.getElementById("tabProf");
+        if (tab) tab.className = activeBtnClass;
       } else if (nom === 'classement') {
         document.getElementById("sectionClassement")?.classList.remove("hidden");
-        document.getElementById("tabClass").className = activeBtnClass;
+        const tab = document.getElementById("tabClass");
+        if (tab) tab.className = activeBtnClass;
       } else if (nom === 'mur') {
         document.getElementById("sectionMur")?.classList.remove("hidden");
-        document.getElementById("tabMur").className = activeBtnClass;
+        const tab = document.getElementById("tabMur");
+        if (tab) tab.className = activeBtnClass;
         if (typeof loadWallPosts === "function" && window.supabaseClient) {
           loadWallPosts(window.supabaseClient, loggedUserIsProf, window.currentAuthUserId || null);
         }
       } else if (nom === 'compta') {
         document.getElementById("sectionCompta")?.classList.remove("hidden");
-        document.getElementById("tabCompta").className = activeBtnClass;
+        const tab = document.getElementById("tabCompta");
+        if (tab) tab.className = activeBtnClass;
+        if (typeof actualiserTableauComptaEtApprovals === "function") {
+          actualiserTableauComptaEtApprovals();
+        }
       } else if (nom === 'analytics') {
         document.getElementById("sectionAnalytics")?.classList.remove("hidden");
-        document.getElementById("tabAnalytics").className = activeBtnClass;
+        const tab = document.getElementById("tabAnalytics");
+        if (tab) tab.className = activeBtnClass;
+        if (typeof actualiserGraphiquesAnalytics === "function") {
+          actualiserGraphiquesAnalytics();
+        }
       }
     }
-      if (nom === 'dashboard') {
-        document.getElementById("sectionDashboard").classList.remove("hidden");
-        document.getElementById("tabDash").className = activeBtnClass;
-      } else if (nom === 'planning') {
-        document.getElementById("sectionPlanning").classList.remove("hidden");
-        document.getElementById("tabPlan").className = activeBtnClass;
-      } else if (nom === 'monprofil') {
-        document.getElementById("sectionMonProfil").classList.remove("hidden");
-        document.getElementById("tabProf").className = activeBtnClass;
-      } else if (nom === 'classement') {
-        document.getElementById("sectionClassement").classList.remove("hidden");
-        document.getElementById("tabClass").className = activeBtnClass;
-      } else if (nom === 'compta') {
-        document.getElementById("sectionCompta").classList.remove("hidden");
-        document.getElementById("tabCompta").className = activeBtnClass;
-        actualiserTableauComptaEtApprovals();
-      } else if (nom === 'analytics') {
-        document.getElementById("sectionAnalytics").classList.remove("hidden");
-        document.getElementById("tabAnalytics").className = activeBtnClass;
-        actualiserGraphiquesAnalytics();
-      }
 
     function genererClassement() {
       const body = document.getElementById("classementBody");
@@ -3183,7 +3176,7 @@
 
         const prenom = getVal(el, ['PRENOM', 'Prenom'], 'Élève');
         const nom = getVal(el, ['NOM', 'Nom'], '');
-        const ceinture = getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
+        const ceinture = getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
         const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
 
         tr.innerHTML = `
@@ -3225,7 +3218,7 @@
     }
 
     function getNormalizedBelt(el) {
-      const b = String(getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche')).toLowerCase();
+      const b = String(getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche')).toLowerCase();
       if (b.includes('noire')) return "Noire";
       if (b.includes('marron')) return "Marron";
       if (b.includes('violet')) return "Violette";
