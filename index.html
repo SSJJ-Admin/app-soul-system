@@ -2015,18 +2015,24 @@
       const nouveauStatut = dejaRapproche ? "À rapprocher Crédit Mutuel" : "Rapproché Crédit Mutuel";
       const ec = listeEcrituresCompta.find(x => String(getVal(x, ['ID_ECRITURE'], '')) === String(idEcriture));
       if (ec) ec.STATUT_RAPPROCHEMENT = nouveauStatut;
-      actualiserTableauComptaEtApprovals();
+      if (typeof actualiserTableauComptaEtApprovals === "function") {
+        actualiserTableauComptaEtApprovals();
+      }
 
-      await fetch(GOOGLE_SHEETS_API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "toggleRapprochementCompta",
-          idEcriture: idEcriture,
-          statut: nouveauStatut
-        })
-      });
+      try {
+        await fetch(GOOGLE_SHEETS_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "toggleRapprochementCompta",
+            idEcriture: idEcriture,
+            statut: nouveauStatut
+          })
+        });
+      } catch (err) {
+        console.warn("Erreur sync rapprochement Sheets:", err);
+      }
     }
 
     // Export CSV directement compatible avec l'import Paheko (Comptabilité > Opérations > Importer)
