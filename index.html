@@ -1627,22 +1627,29 @@
   document.body.appendChild(script);
 
   const tablesToTry = ["eleves", "membres", "profiles"];
-  for (const tableName of tablesToTry) {
-    const { data, error } = await window.supabaseClient.from(tableName).select("*");
-    if (!error && Array.isArray(data) && data.length > 0) {
-      if (typeof listeEleves !== "undefined") {
-        listeEleves = data;
-      }
-      if (typeof loggedUserEmail === "string" && loggedUserEmail && typeof synchroniserProfilFamilleDepuisEmail === "function") {
-        synchroniserProfilFamilleDepuisEmail(loggedUserEmail, Boolean(loggedUserIsProf));
-      }
-      if (typeof reconstruireEspaceFamille === "function") reconstruireEspaceFamille();
-      if (typeof changerEleve === "function") changerEleve();
-      return;
+for (const tableName of tablesToTry) {
+  const { data, error } = await window.supabaseClient.from(tableName).select("*");
+  if (!error && Array.isArray(data) && data.length > 0) {
+    if (typeof listeEleves !== "undefined" && (!Array.isArray(listeEleves) || listeEleves.length === 0)) {
+      listeEleves = data;
     }
+    break;
   }
-  return;
 }
+
+if (typeof chargerElevesSheets === "function") {
+  try {
+    await chargerElevesSheets();
+  } catch (err) {
+    console.error("chargerElevesSheets depuis fallback:", err);
+  }
+}
+
+if (typeof loggedUserEmail === "string" && loggedUserEmail && typeof synchroniserProfilFamilleDepuisEmail === "function") {
+  synchroniserProfilFamilleDepuisEmail(loggedUserEmail, Boolean(loggedUserIsProf));
+}
+if (typeof reconstruireEspaceFamille === "function") reconstruireEspaceFamille();
+if (typeof changerEleve === "function") changerEleve();
     
     function traiterSheetsData(data) {
       const badge = document.getElementById("syncStatusBadge");
