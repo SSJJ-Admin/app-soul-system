@@ -1785,12 +1785,17 @@ async function applySupabaseSession(session) {
       }
     }
 
-    if (window.supabaseClient?.auth && !window.__soulAuthListenerAttached) {
-      window.__soulAuthListenerAttached = true;
-      window.supabaseClient.auth.onAuthStateChange((_event, session) => {
-        applySupabaseSession(session);
-      });
+   if (window.supabaseClient?.auth && !window.__soulAuthListenerAttached) {
+  window.__soulAuthListenerAttached = true;
+  window.supabaseClient.auth.onAuthStateChange((_event, session) => {
+    void applySupabaseSession(session);
+  });
+  window.supabaseClient.auth.getSession().then(({ data }) => {
+    if (data?.session) {
+      void applySupabaseSession(data.session);
     }
+  });
+}
 
     function synchroniserProfilFamilleDepuisEmail(email, isCoach) {
       const normalizedEmail = String(email || "").trim().toLowerCase();
