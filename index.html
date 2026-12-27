@@ -1776,15 +1776,6 @@ async function applySupabaseSession(session) {
     }
   }
 
-  if (typeof loadWallPosts === "function") {
-    try {
-      loadWallPosts(window.supabaseClient, loggedUserIsProf, window.currentAuthUserId || null);
-    } catch (e) {
-      console.error("loadWallPosts", e);
-    }
-  }
-}
-
       if (typeof loadWallPosts === "function") {
         try {
           loadWallPosts(window.supabaseClient, loggedUserIsProf, window.currentAuthUserId || null);
