@@ -1566,7 +1566,7 @@
       });
     }
 
-    function chargerElevesSheets() {
+    async function chargerElevesSheets() {
       const badge = document.getElementById("syncStatusBadge");
       const authBanner = document.getElementById("authStatusBanner");
       const oldScript = document.getElementById("sheetsJsonpScript");
@@ -1578,10 +1578,28 @@
           authBanner.textContent = "Connexion sécurisée par mot de passe (Supabase Auth)";
           authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
         }
+
+        if (!window.supabaseClient) return;
+
+        const tablesToTry = ["eleves", "membres", "profiles"];
+        for (const tableName of tablesToTry) {
+          const { data, error } = await window.supabaseClient.from(tableName).select("*");
+          if (!error && Array.isArray(data) && data.length > 0) {
+            if (typeof listeEleves !== "undefined") {
+              listeEleves = data;
+            }
+            if (typeof loggedUserEmail === "string" && loggedUserEmail && typeof synchroniserProfilFamilleDepuisEmail === "function") {
+              synchroniserProfilFamilleDepuisEmail(loggedUserEmail, Boolean(loggedUserIsProf));
+            }
+            if (typeof reconstruireEspaceFamille === "function") reconstruireEspaceFamille();
+            if (typeof changerEleve === "function") changerEleve();
+            return;
+          }
+        }
         return;
       }
     }
-
+    
     function traiterSheetsData(data) {
       const badge = document.getElementById("syncStatusBadge");
       const authBanner = document.getElementById("authStatusBanner");
