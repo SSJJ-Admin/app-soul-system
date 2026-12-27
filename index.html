@@ -1713,34 +1713,42 @@ if (typeof changerEleve === "function") changerEleve();
   }
 }
 
-const COACH_EMAILS = ["mh@soulsystem.net"];
+const COACH_EMAILS = window.COACH_EMAILS || ["mh@soulsystem.net"];
 window.COACH_EMAILS = COACH_EMAILS;
 
 async function resolveIsCoach(session) {
   const user = session?.user;
   if (!user) return false;
+
   const email = String(user.email || "").trim().toLowerCase();
-  const coachEmails = Array.isArray(window.COACH_EMAILS)
-    ? window.COACH_EMAILS
-    : (typeof COACH_EMAILS !== "undefined" ? COACH_EMAILS : ["mh@soulsystem.net"]);
-  if (coachEmails.map(e => String(e).trim().toLowerCase()).includes(email)) return true;
+  const coachEmails = Array.isArray(window.COACH_EMAILS) ? window.COACH_EMAILS : ["mh@soulsystem.net"];
+  if (coachEmails.map((e) => String(e).trim().toLowerCase()).includes(email)) {
+    return true;
+  }
 
   const metaRole = user.app_metadata?.role || user.user_metadata?.role;
-  if (metaRole === "coach" || metaRole === "prof" || metaRole === "admin") return true;
+  if (metaRole === "coach" || metaRole === "prof" || metaRole === "admin") {
+    return true;
+  }
 
   if (window.supabaseClient) {
-    const { data, error } = await window.supabaseClient
-      .from("profiles")
-      .select("role, is_coach")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (!error && data) {
-      return Boolean(data.is_coach || data.role === "coach" || data.role === "prof");
+    try {
+      const { data, error } = await window.supabaseClient
+        .from("profiles")
+        .select("role, is_coach")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (!error && data) {
+        return Boolean(data.is_coach || data.role === "coach" || data.role === "prof");
+      }
+    } catch (err) {
+      console.error("resolveIsCoach profiles fallback:", err);
     }
   }
+
   return false;
 }
-
+    
 async function applySupabaseSession(session) {
   const user = session?.user || null;
   window.currentAuthUserId = user?.id || null;
