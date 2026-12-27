@@ -1562,9 +1562,11 @@
             }
           },
           plugins: { legend: { display: false } }
-        }
+       }
       });
     }
+
+    const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/TON_ID_DE_DEPLOIEMENT/exec";
 
     async function chargerElevesSheets() {
   const badge = document.getElementById("syncStatusBadge");
@@ -1572,14 +1574,58 @@
   const oldScript = document.getElementById("sheetsJsonpScript");
   if (oldScript) oldScript.remove();
 
+  if (typeof authBanner !== "undefined" && authBanner) {
+    authBanner.textContent = "Connexion sécurisée par mot de passe (Supabase Auth)";
+    authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
+  }
+
   if (typeof GOOGLE_SHEETS_API_URL === "undefined" || !GOOGLE_SHEETS_API_URL) {
     if (typeof badge !== "undefined" && badge) badge.textContent = "Supabase actif";
-    if (typeof authBanner !== "undefined" && authBanner) {
-      authBanner.textContent = "Connexion sécurisée par mot de passe (Supabase Auth)";
-      authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
-    }
+    return;
+  }
 
-    if (!window.supabaseClient) return;
+  if (typeof badge !== "undefined" && badge) badge.textContent = "Synchro Sheets...";
+
+  const callbackName = "sheetsCallback_" + Date.now();
+  const script = document.createElement("script");
+  script.id = "sheetsJsonpScript";
+  script.src = `${GOOGLE_SHEETS_API_URL}?callback=${callbackName}`;
+
+  window[callbackName] = (payload) => {
+    try {
+      delete window[callbackName];
+      script.remove();
+
+      if (!payload || payload.status !== "ok") {
+        if (badge) badge.textContent = "Erreur Sheets";
+        return;
+      }
+
+      if (Array.isArray(payload.eleves)) {
+        listeEleves = payload.eleves;
+      }
+      if (Array.isArray(payload.sessions)) {
+        sessionsPlanning = payload.sessions;
+      }
+      if (Array.isArray(payload.ecritures)) {
+        ecrituresCompta = payload.ecritures;
+      }
+
+      if (badge) badge.textContent = "Sheets + Supabase";
+      if (typeof renderEleves === "function") renderEleves();
+    } catch (err) {
+      if (badge) badge.textContent = "Erreur parse";
+    }
+  };
+
+  script.onerror = () => {
+    delete window[callbackName];
+    script.remove();
+    if (badge) badge.textContent = "Hors ligne Sheets";
+  };
+
+  document.body.appendChild(script);
+}
 
     const tablesToTry = ["eleves", "membres", "profiles"];
     for (const tableName of tablesToTry) {
