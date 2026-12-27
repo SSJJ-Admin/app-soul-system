@@ -1691,28 +1691,27 @@ if (typeof changerEleve === "function") changerEleve();
           selectProf.appendChild(opt2);
         });
 
-        if (window.supabaseClient?.auth) {
-          window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
-            const session = sessionData?.session || null;
-            if (typeof applySupabaseSession === "function") {
-              applySupabaseSession(session);
-            }
-            if (session?.user) {
-              reconstruireEspaceFamille();
-              changerEleve();
-              actualiserAlerteBarrettes();
-              verifierAnniversairesDuJour();
-              actualiserTableauComptaEtApprovals();
-              actualiserGraphiquesAnalytics();
-            }
-            afficherSessionsPlanning();
-          });
-        } else {
-          afficherSessionsPlanning();
+       if (window.supabaseClient?.auth) {
+      window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
+        const session = sessionData?.session || null;
+        if (session?.user) {
+          if (typeof synchroniserProfilFamilleDepuisEmail === "function") {
+            synchroniserProfilFamilleDepuisEmail(session.user.email, Boolean(loggedUserIsProf));
+          }
+          reconstruireEspaceFamille();
+          changerEleve();
+          actualiserAlerteBarrettes();
+          verifierAnniversairesDuJour();
+          actualiserTableauComptaEtApprovals();
+          actualiserGraphiquesAnalytics();
         }
-      }
+        afficherSessionsPlanning();
+      });
+    } else {
+      afficherSessionsPlanning();
     }
-const COACH_EMAILS = ["mh@soulsystem.net"];
+  }
+}
 
 async function resolveIsCoach(session) {
   const user = session?.user;
