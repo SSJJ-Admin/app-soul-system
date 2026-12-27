@@ -1566,9 +1566,16 @@
       });
     }
 
-    const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbz8NPvlTaWe2zB4FPQZScEDYrVu0aVuJXX5IguXPUgAqALQO4IlRbaadHN4f_efURjt/exec";
+   const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbz8NPvlTaWe2zB4FPQZScEDYrVu0aVuJXX5IguXPUgAqALQO4IlRbaadHN4f_efURjt/exec";
 
-    async function chargerElevesSheets() {
+async function chargerElevesSheets() {
+  const now = Date.now();
+  if (window.__sheetsLoading) return;
+  if (window.__lastSheetsLoadAt && now - window.__lastSheetsLoadAt < 5000) return;
+
+  window.__sheetsLoading = true;
+  window.__lastSheetsLoadAt = now;
+
   const badge = document.getElementById("syncStatusBadge");
   const authBanner = document.getElementById("authStatusBanner");
   const oldScript = document.getElementById("sheetsJsonpScript");
@@ -1581,9 +1588,9 @@
 
   if (typeof GOOGLE_SHEETS_API_URL === "undefined" || !GOOGLE_SHEETS_API_URL) {
     if (typeof badge !== "undefined" && badge) badge.textContent = "Supabase actif";
+    window.__sheetsLoading = false;
     return;
   }
-
   if (typeof badge !== "undefined" && badge) badge.textContent = "Synchro Sheets...";
 
   const callbackName = "sheetsCallback_" + Date.now();
