@@ -1671,53 +1671,59 @@ async function applySupabaseSession(session) {
   window.currentAuthUserId = user?.id || null;
 
   const authGate = document.getElementById("authGateScreen");
-  const headerEmail = document.getElementById("headerAccountEmail");
+      const shell = document.getElementById("authenticatedShell");
 
-  if (!user) {
-    loggedUserEmail = "";
-    loggedUserIsProf = false;
-    familyMemberIndices = [];
-    if (headerEmail) headerEmail.textContent = "";
-    if (authGate) authGate.classList.remove("hidden");
-    return;
-  }
+      if (!user) {
+        if (shell) shell.classList.add("hidden");
+        if (authGate) authGate.classList.remove("hidden");
+        return;
+      }
 
-  const email = String(user.email || "").trim().toLowerCase();
-  const isCoach = await resolveIsCoach(session);
+      if (authGate) authGate.classList.add("hidden");
+      if (shell) shell.classList.remove("hidden");
 
-  if (typeof synchroniserProfilFamilleDepuisEmail === "function") {
-    synchroniserProfilFamilleDepuisEmail(email, isCoach);
-  } else {
-    loggedUserEmail = email;
-    loggedUserIsProf = isCoach;
-  }
+      if (typeof chargerElevesSupabase === "function" && (!Array.isArray(listeEleves) || listeEleves.length === 0)) {
+        try {
+          await chargerElevesSupabase();
+        } catch (err) {
+          console.error("Erreur chargement élèves Supabase:", err);
+        }
+      }
 
-  if (headerEmail) headerEmail.textContent = loggedUserEmail;
-  if (authGate) authGate.classList.add("hidden");
+      if (typeof listeEleves !== "undefined" && listeEleves.length > 0) {
+        for (const fnName of [
+          "reconstruireEspaceFamille",
+          "changerEleve",
+          "actualiserAlerteBarrettes",
+          "verifierAnniversairesDuJour",
+          "actualiserTableauComptaEtApprovals",
+          "actualiserGraphiquesAnalytics"
+        ]) {
+          if (typeof window[fnName] === "function") {
+            try { window[fnName](); } catch (e) { console.error(fnName, e); }
+          }
+        }
+      }
 
-  if (typeof listeEleves !== "undefined" && listeEleves.length > 0) {
-    if (typeof reconstruireEspaceFamille === "function") reconstruireEspaceFamille();
-    if (typeof changerEleve === "function") changerEleve();
-    if (typeof actualiserAlerteBarrettes === "function") actualiserAlerteBarrettes();
-    if (typeof verifierAnniversairesDuJour === "function") verifierAnniversairesDuJour();
-    if (typeof actualiserTableauComptaEtApprovals === "function") actualiserTableauComptaEtApprovals();
-    if (typeof actualiserGraphiquesAnalytics === "function") actualiserGraphiquesAnalytics();
-  }
-  if (typeof loadWallPosts === "function") {
-    loadWallPosts(window.supabaseClient, loggedUserIsProf, window.currentAuthUserId || null);
-  }
-}
+      if (typeof loadWallPosts === "function") {
+        try {
+          loadWallPosts(window.supabaseClient, loggedUserIsProf, window.currentAuthUserId || null);
+        } catch (e) {
+          console.error("loadWallPosts", e);
+        }
+      }
+    }
 
-if (window.supabaseClient?.auth && !window.__soulAuthListenerAttached) {
-  window.__soulAuthListenerAttached = true;
-  window.supabaseClient.auth.onAuthStateChange((_event, session) => {
-    applySupabaseSession(session);
-  });
-}
+    if (window.supabaseClient?.auth && !window.__soulAuthListenerAttached) {
+      window.__soulAuthListenerAttached = true;
+      window.supabaseClient.auth.onAuthStateChange((_event, session) => {
+        applySupabaseSession(session);
+      });
+    }
+
     function synchroniserProfilFamilleDepuisEmail(email, isCoach) {
       const normalizedEmail = String(email || "").trim().toLowerCase();
       if (!normalizedEmail || !Array.isArray(listeEleves)) return;
-
       const matchingMembers = listeEleves
         .map((el, idx) => ({ el, idx }))
         .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === normalizedEmail);
