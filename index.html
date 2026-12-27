@@ -2346,73 +2346,109 @@ async function applySupabaseSession(session) {
     }
 
     // =========================================================
-    // FAMILLE & ENFANTS
+    // FAMILLE & ENFANTS + SYNC SELECTS COACH
     // =========================================================
+    function synchroniserSelectsCoach() {
+      if (!loggedUserIsProf || !Array.isArray(listeEleves)) return;
+
+      ["eleveSelect", "eleveSelectProfil"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+
+        const prev = sel.value;
+        sel.innerHTML = "";
+        listeEleves.forEach((el, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          const prenom = getVal(el, ["PRENOM"], "");
+          const nom = getVal(el, ["NOM"], "");
+          opt.textContent = `${prenom} ${nom}`.trim() || `Élève ${idx + 1}`;
+          sel.appendChild(opt);
+        });
+
+        if (prev && sel.querySelector(`option[value="${prev}"]`)) {
+          sel.value = prev;
+        } else if (typeof currentEleveIndex === "number" && listeEleves[currentEleveIndex]) {
+          sel.value = String(currentEleveIndex);
+        }
+      });
+    }
+
     function reconstruireEspaceFamille() {
+      const headerSwitcher = document.getElementById("headerFamilySwitcher");
       if (loggedUserIsProf) {
-        document.getElementById("headerFamilySwitcher").classList.add("hidden");
+        if (headerSwitcher) headerSwitcher.classList.add("hidden");
+        synchroniserSelectsCoach();
         return;
       }
 
       familyMemberIndices = listeEleves
         .map((el, idx) => ({ el, idx }))
-        .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === loggedUserEmail)
-        .map(m => m.idx);
+        .filter(({ el }) => String(getVal(el, ["EMAIL", "Email"], "")).trim().toLowerCase() === loggedUserEmail)
+        .map((m) => m.idx);
 
-      const headerSwitcher = document.getElementById("headerFamilySwitcher");
       const headerSelect = document.getElementById("familyProfileSelectHeader");
       const grid = document.getElementById("familyMembersGrid");
 
-      headerSelect.innerHTML = "";
-      grid.innerHTML = "";
+      if (headerSelect) headerSelect.innerHTML = "";
+      if (grid) grid.innerHTML = "";
 
-      if (familyMemberIndices.length > 1) {
-        headerSwitcher.classList.remove("hidden");
-      } else {
-        headerSwitcher.classList.add("hidden");
+      if (headerSwitcher) {
+        if (familyMemberIndices.length > 1) {
+          headerSwitcher.classList.remove("hidden");
+        } else {
+          headerSwitcher.classList.add("hidden");
+        }
       }
 
-      familyMemberIndices.forEach(idx => {
+      familyMemberIndices.forEach((idx) => {
         const el = listeEleves[idx];
-        const prenom = getVal(el, ['PRENOM'], '');
-        const nom = getVal(el, ['NOM'], '');
-        const ceinture = getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Blanche');
-        const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
-        const age = calculerAge(getVal(el, ['DATE_NAISSANCE'], ''));
-        const catLabel = age !== null ? `${age} ans` : getVal(el, ['CATEGORIE'], 'Membre');
-        const isCurrent = (idx === currentEleveIndex);
+        const prenom = getVal(el, ["PRENOM"], "");
+        const nom = getVal(el, ["NOM"], "");
+        const ceinture = getVal(el, ["CEINTURE_ACTUELLE"], "Ceinture Blanche");
+        const barrettes = parseInt(getVal(el, ["BARRETTES", "NOMBRE_BARRETTES"], 0)) || 0;
+        const age = calculerAge(getVal(el, ["DATE_NAISSANCE"], ""));
+        const catLabel = age !== null ? `${age} ans` : getVal(el, ["CATEGORIE"], "Membre");
+        const isCurrent = idx === currentEleveIndex;
 
-        const opt = document.createElement("option");
-        opt.value = String(idx);
-        opt.textContent = `${prenom} ${nom} (${catLabel})`;
-        headerSelect.appendChild(opt);
+        if (headerSelect) {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${prenom} ${nom} (${catLabel})`;
+          headerSelect.appendChild(opt);
+        }
 
-        const card = document.createElement("div");
-        card.onclick = () => selectionnerMembreDepuisFamille(idx);
-        card.className = `p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${
-          isCurrent ? 'bg-gold/15 border-gold' : 'bg-carbone/80 border-white/10 hover:border-gold/50'
-        }`;
-        card.innerHTML = `
-          <div>
-            <p class="text-xs font-extrabold text-white">${prenom} ${nom}</p>
-            <p class="text-[11px] text-gold font-semibold">${ceinture} • ${barrettes} bar.</p>
-            <p class="text-[10px] text-gray-400">${catLabel}</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${
-            isCurrent ? 'bg-gold text-black' : 'bg-white/10 text-gray-300'
-          }">${isCurrent ? 'Actif' : 'Sélectionner'}</span>
-        `;
-        grid.appendChild(card);
+        if (grid) {
+          const card = document.createElement("div");
+          card.onclick = () => selectionnerMembreDepuisFamille(idx);
+          card.className = `p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${
+            isCurrent ? "bg-gold/15 border-gold" : "bg-carbone/80 border-white/10 hover:border-gold/50"
+          }`;
+          card.innerHTML = `
+            <div>
+              <p class="text-xs font-extrabold text-white">${prenom} ${nom}</p>
+              <p class="text-[11px] text-gold font-semibold">${ceinture} • ${barrettes} bar.</p>
+              <p class="text-[10px] text-gray-400">${catLabel}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${
+              isCurrent ? "bg-gold text-black" : "bg-white/10 text-gray-300"
+            }">${isCurrent ? "Actif" : "Sélectionner"}</span>
+          `;
+          grid.appendChild(card);
+        }
       });
 
-      headerSelect.value = String(currentEleveIndex);
+      if (headerSelect) {
+        headerSelect.value = String(currentEleveIndex);
+      }
     }
 
     function selectionnerMembreDepuisFamille(idx) {
       const parsed = parseInt(idx);
       if (!familyMemberIndices.includes(parsed)) return;
       currentEleveIndex = parsed;
-      document.getElementById("eleveSelect").value = String(parsed);
+      const sel = document.getElementById("eleveSelect");
+      if (sel) sel.value = String(parsed);
       reconstruireEspaceFamille();
       changerEleve();
     }
@@ -2421,7 +2457,7 @@ async function applySupabaseSession(session) {
       document.getElementById("parentEmailDisplayModal").textContent = loggedUserEmail;
       document.getElementById("childPrenomInput").value = "";
       const activeEl = listeEleves[currentEleveIndex];
-      document.getElementById("childNomInput").value = activeEl ? getVal(activeEl, ['NOM'], '') : "";
+      document.getElementById("childNomInput").value = activeEl ? getVal(activeEl, ["NOM"], "") : "";
       document.getElementById("childDobInput").value = "";
       document.getElementById("modalAddChild").classList.remove("hidden");
     }
@@ -2441,18 +2477,18 @@ async function applySupabaseSession(session) {
 
       const parentEl = listeEleves[currentEleveIndex] || {};
       const age = calculerAge(dob);
-      const categorie = (age !== null && age < 12) ? "Enfant" : ((age !== null && age < 16) ? "Ados" : "Adulte");
+      const categorie = age !== null && age < 12 ? "Enfant" : age !== null && age < 16 ? "Ados" : "Adulte";
 
-     const newMember = {
+      const newMember = {
         PRENOM: prenom,
         NOM: nom,
         GENRE: genre,
         CATEGORIE: categorie,
         DATE_NAISSANCE: dob,
         EMAIL: loggedUserEmail,
-        TELEPHONE: getVal(parentEl, ['TELEPHONE'], ''),
-        ADRESSE: getVal(parentEl, ['ADRESSE'], ''),
-        VILLE: getVal(parentEl, ['VILLE'], ''),
+        TELEPHONE: getVal(parentEl, ["TELEPHONE"], ""),
+        ADRESSE: getVal(parentEl, ["ADRESSE"], ""),
+        VILLE: getVal(parentEl, ["VILLE"], ""),
         CEINTURE_ACTUELLE: "Ceinture Blanche",
         BARRETTES: 0,
         TOTAL_COURS: 0,
@@ -2462,7 +2498,7 @@ async function applySupabaseSession(session) {
         BLOQUE_COURS: "OUI",
         BLOQUE_ACCES: "OUI"
       };
-      
+
       const btn = document.getElementById("btnSaveChildSubmit");
       btn.disabled = true;
       btn.textContent = "⏳ Ajout en cours...";
@@ -2493,7 +2529,7 @@ async function applySupabaseSession(session) {
         btn.textContent = "➕ Ajouter l'Enfant";
       }
     }
-
+    
     // =========================================================
     // FICHE COACH & ANNIVERSAIRES
     // =========================================================
