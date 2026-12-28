@@ -1941,47 +1941,66 @@ async function deconnecterUtilisateur() {
 }
     
     function appliquerDroitsSession() {
-      const isProf = loggedUserIsProf;
+      const isProf = Boolean(loggedUserIsProf);
       const roleBadge = document.getElementById("roleBadgeHeader");
 
-      if (isProf) {
-        roleBadge.textContent = "👑 Professeur (Head Coach)";
-        roleBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gold text-black uppercase";
-      } else {
-        roleBadge.textContent = familyMemberIndices.length > 1 ? "👨‍👧‍👦 Compte Famille" : "🥋 Compte Élève";
-        roleBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase";
+      if (roleBadge) {
+        if (isProf) {
+          roleBadge.textContent = "👑 Professeur (Head Coach)";
+          roleBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gold text-black uppercase";
+        } else {
+          const nbFamille = Array.isArray(familyMemberIndices) ? familyMemberIndices.length : 0;
+          roleBadge.textContent = nbFamille > 1 ? "👨‍👧‍👦 Compte Famille" : "🥋 Compte Élève";
+          roleBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase";
+        }
       }
 
-      document.getElementById("coachNotificationBox").style.display = isProf ? 'flex' : 'none';
-      document.getElementById("boxCreateEvent").style.display = isProf ? 'block' : 'none';
-      document.getElementById("boxGradeEditCoach").style.display = isProf ? 'grid' : 'none';
-      document.getElementById("boxSaveProfilFooter").style.display = isProf ? 'flex' : 'none';
-      document.getElementById("btnUploadPhotoLabel").style.display = isProf ? 'inline-block' : 'none';
-      
-      document.getElementById("boxSelectEleve").style.display = isProf ? 'flex' : 'none';
-      document.getElementById("boxProfilMemberSwitch").style.display = isProf ? 'flex' : 'none';
-      document.getElementById("boxHeadCoachCardStudent").style.display = isProf ? 'none' : 'flex';
-      document.getElementById("studentCoachProfileSection").style.display = isProf ? 'none' : 'block';
-      document.getElementById("familyManagementCard").style.display = isProf ? 'none' : 'block';
+      const setDisplay = (id, displayValue) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = displayValue;
+      };
 
-      document.querySelectorAll(".prof-only-badge").forEach(b => b.style.display = isProf ? 'inline-block' : 'none');
-      document.querySelectorAll(".btnProfOnly").forEach(btn => btn.style.display = isProf ? 'inline-block' : 'none');
+      setDisplay("coachNotificationBox", isProf ? "flex" : "none");
+      setDisplay("boxCreateEvent", isProf ? "block" : "none");
+      setDisplay("boxSaveProfilFooter", isProf ? "flex" : "none");
+      setDisplay("btnUploadPhotoLabel", isProf ? "inline-block" : "none");
+
+      setDisplay("boxSelectEleve", isProf ? "flex" : "none");
+      setDisplay("boxProfilMemberSwitch", isProf ? "flex" : "none");
+      setDisplay("boxHeadCoachCardStudent", isProf ? "none" : "flex");
+      setDisplay("studentCoachProfileSection", isProf ? "none" : "block");
+      setDisplay("familyManagementCard", isProf ? "none" : "block");
+
+      const gradeBox = document.getElementById("boxGradeEditCoach");
+      if (gradeBox) {
+        gradeBox.classList.toggle("prof-grade-allowed", isProf);
+        gradeBox.style.display = isProf ? "" : "none";
+      }
+
+      document.querySelectorAll(".prof-only-badge").forEach(b => {
+        b.style.display = isProf ? "inline-block" : "none";
+      });
+      document.querySelectorAll(".btnProfOnly").forEach(btn => {
+        btn.style.display = isProf ? "inline-block" : "none";
+      });
 
       document.querySelectorAll(".profile-editable").forEach(input => {
         input.disabled = !isProf;
       });
 
       const lockBadge = document.getElementById("profileLockBadge");
-      if (isProf) {
-        lockBadge.textContent = "🔓 Édition Professeur Active";
-        lockBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
-        actualiserAlerteBarrettes();
-        verifierAnniversairesDuJour();
-      } else {
-        lockBadge.textContent = "🔒 Lecture Seule (Modifications réservées au Professeur)";
-        lockBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-gray-300 border border-white/10";
-        document.getElementById("birthdayNotificationBox").classList.add("hidden");
-        document.getElementById("inscriptionsPendingBanner").classList.add("hidden");
+      if (lockBadge) {
+        if (isProf) {
+          lockBadge.textContent = "🔓 Édition Professeur Active";
+          lockBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
+          if (typeof actualiserAlerteBarrettes === "function") actualiserAlerteBarrettes();
+          if (typeof verifierAnniversairesDuJour === "function") verifierAnniversairesDuJour();
+        } else {
+          lockBadge.textContent = "🔒 Lecture Seule (Modifications réservées au Professeur)";
+          lockBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-gray-300 border border-white/10";
+          document.getElementById("birthdayNotificationBox")?.classList.add("hidden");
+          document.getElementById("inscriptionsPendingBanner")?.classList.add("hidden");
+        }
       }
     }
 
