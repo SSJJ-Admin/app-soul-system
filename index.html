@@ -1724,7 +1724,11 @@ function tenterConnexion(e) {
       }
       localStorage.removeItem("ssjj_auth_pin");
 
-      const sourceEleves = Array.isArray(eleves) ? eleves : (Array.isArray(window.eleves) ? window.eleves : []);
+      const sourceEleves =
+        (typeof eleves !== "undefined" && Array.isArray(eleves) && eleves) ||
+        (Array.isArray(window.eleves) && window.eleves) ||
+        [];
+
       const matchingMembers = sourceEleves
         .map((el, idx) => ({ el, idx }))
         .filter(({ el }) => String(getVal(el, ["EMAIL"], "")).trim().toLowerCase() === authEmail);
@@ -1745,7 +1749,7 @@ function tenterConnexion(e) {
         });
         if (parentEntry) defaultIdx = parentEntry.idx;
       }
-
+    
       currentEleveIndex = defaultIdx;
       document.getElementById("eleveSelect").value = String(defaultIdx);
       document.getElementById("eleveSelectProfil").value = String(defaultIdx);
