@@ -185,18 +185,18 @@
       if (selProfil) selProfil.value = String(parsed);
 
       if (typeof changerEleve === "function") changerEleve();
-      majLabelFicheRole();
-    }
 
+      const el = list[parsed];
+      const role = String(el?.ROLE || el?.role || el?.STATUT || "").trim();
+      const lbl = document.getElementById("profilFicheRoleLabel");
+      if (lbl) lbl.textContent = /prof/i.test(role) ? "(Professeur)" : "(Élève)";
+    }
+    
     function majLabelFicheRole() {
-      const list = Array.isArray(window.listeEleves)
-        ? window.listeEleves
-        : (typeof listeEleves !== "undefined" ? listeEleves : null);
-      const el = Array.isArray(list) ? list[currentEleveIndex] : null;
+      const el = Array.isArray(listeEleves) ? listeEleves[currentEleveIndex] : null;
       const lbl = document.getElementById("profilFicheRoleLabel");
       if (!el || !lbl) return;
-
-      const role = String(el.ROLE || el.role || el.STATUT || "").trim();
+      const role = String(el.ROLE || el.role || "").trim();
       lbl.textContent = /prof/i.test(role) ? "(Professeur)" : "(Élève)";
     }
 
@@ -213,8 +213,9 @@
 
       if (typeof listeEleves !== "undefined") {
         listeEleves = eleves;
+      } else {
+        window.listeEleves = eleves;
       }
-      window.listeEleves = eleves;
 
       if (typeof loggedUserEmail !== "undefined") {
         loggedUserEmail = userEmail;
@@ -267,7 +268,6 @@
 
       if (typeof initialiserAppAvecEleves === "function") {
         initialiserAppAvecEleves(eleves, session.user);
-        majLabelFicheRole();
         return;
       }
 
@@ -279,7 +279,6 @@
       if (typeof actualiserTableauComptaEtApprovals === "function") actualiserTableauComptaEtApprovals();
       if (typeof actualiserGraphiquesAnalytics === "function") actualiserGraphiquesAnalytics();
       if (typeof afficherSessionsPlanning === "function") afficherSessionsPlanning();
-      majLabelFicheRole();
     }
     
     async function tenterConnexionSupabase(e) {
