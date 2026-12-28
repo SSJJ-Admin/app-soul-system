@@ -1703,10 +1703,10 @@
     }
 
     function tenterConnexion(e) {
-      e.preventDefault();
-      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
-      const pin = document.getElementById("loginPinInput").value.trim();
-      authentifierAvecIdentifiants(email, pin, false);
+      if (e && e.preventDefault) e.preventDefault();
+      if (typeof tenterConnexionSupabase === "function") {
+        return tenterConnexionSupabase(e);
+      }
     }
 
     function authentifierAvecIdentifiants(email, pin, silencieux) {
