@@ -1686,11 +1686,9 @@
       listeEcrituresCompta = (data && Array.isArray(data.ecritures)) ? data.ecritures : [];
       driveFilesPending = (data && Array.isArray(data.driveFilesPending)) ? data.driveFilesPending : [];
     
-      if (!loggedUserEmail) {
-        const savedEmail = localStorage.getItem("ssjj_auth_email");
-        const savedPin = localStorage.getItem("ssjj_auth_pin");
-        if (savedEmail && savedPin) {
-          authentifierAvecIdentifiants(savedEmail, savedPin, true);
+    if (!loggedUserEmail) {
+        if (typeof supabaseClient !== "undefined" && typeof apresConnexionSupabase === "function") {
+          supabaseClient.auth.getSession().then(({ data }) => apresConnexionSupabase(data.session));
         }
       } else {
         reconstruireEspaceFamille();
@@ -1702,21 +1700,6 @@
       }
 
       afficherSessionsPlanning();
-    }
-
-    // =========================================================
-    // AUTHENTIFICATION SÉCURISÉE & GESTION FAMILLE
-    // =========================================================
-    function basculerModeAuth(mode) {
-      if (mode === 'setupPin') {
-        document.getElementById("loginForm").classList.add("hidden");
-        document.getElementById("setupPinForm").classList.remove("hidden");
-        const typedEmail = document.getElementById("loginEmailInput").value.trim();
-        if (typedEmail) document.getElementById("setupEmailInput").value = typedEmail;
-      } else {
-        document.getElementById("setupPinForm").classList.add("hidden");
-        document.getElementById("loginForm").classList.remove("hidden");
-      }
     }
 
     function tenterConnexion(e) {
