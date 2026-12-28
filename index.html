@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Soul System JJ">
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./Icon.jpeg?v=7">
   <link rel="icon" type="image/jpeg" href="./Icon.jpeg?v=7">
+
   <script>
     (function() {
       const img = new Image();
@@ -56,35 +57,28 @@
     })();
   </script>
 
- <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = "https://misbwkzgboxdmpdvxtgw.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_AEgLlB58IHihvXYhmziDaQ_npy7ez45";
-    const PROF_MASTER_EMAIL = "mh@soulsystem.net";
+    const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbz8NPvlTaWe2zB4FPQZScEDYrVu0aVuJXX5IguXPUgAqALQO4IlRbaadHN4f_efURjt/exec";
+    const PROF_MASTER_EMAIL = "huambachano.martin@gmail.com";
     const INSCRIPTIONS_DRIVE_URL = "https://drive.google.com/drive/folders/11A-Gsoos00W2sFCkydkVUTQKZeiJ69TD";
 
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    window.supabaseClient = supabaseClient;
-  </script>
-
-  <script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        colors: {
-          carbone: '#08090B',
-          anthracite: '#121418',
-          cardbg: '#181A1F',
-          gold: { light: '#F3E5AB', DEFAULT: '#D4AF37', dark: '#AA820A' },
-          silver: { light: '#F8FAFC', DEFAULT: '#CBD5E1', dark: '#64748B' }
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            carbone: '#08090B',
+            anthracite: '#121418',
+            cardbg: '#181A1F',
+            gold: { light: '#F3E5AB', DEFAULT: '#D4AF37', dark: '#AA820A' },
+            silver: { light: '#F8FAFC', DEFAULT: '#CBD5E1', dark: '#64748B' }
+          }
         }
       }
     }
-  };
-</script>
+  </script>
   <style>
     body {
       background-color: #08090B;
@@ -148,7 +142,7 @@
 <body class="min-h-screen flex flex-col justify-between p-4 md:p-8">
 
   <!-- ========================================================= -->
-  <!-- ÉCRAN DE CONNEXION SÉCURISÉ (SUPABASE AUTH : EMAIL + MDP) -->
+  <!-- ÉCRAN DE CONNEXION SÉCURISÉ (EMAIL + CODE PIN À 4 CHIFFRES) -->
   <!-- ========================================================= -->
   <div id="authGateScreen" class="min-h-[82vh] flex items-center justify-center p-2">
     <div class="card-luxe w-full max-w-md rounded-3xl p-7 md:p-9 space-y-6 border border-gold/40 shadow-2xl">
@@ -160,119 +154,68 @@
         </div>
       </div>
 
-      <div id="authStatusBanner" class="text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-        Connexion sécurisée par mot de passe (Supabase Auth)
+      <div id="authStatusBanner" class="text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30">
+        ⏳ Synchronisation de la base des adhérents...
       </div>
 
-      <!-- FORMULAIRE UNIQUE : CONNEXION SUPABASE -->
-      <form id="loginForm" class="space-y-4" novalidate>
+      <!-- FORMULAIRE 1 : CONNEXION -->
+      <form id="loginForm" onsubmit="tenterConnexion(event)" class="space-y-4">
         <div>
-          <label for="loginEmailInput" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">
-            Adresse Email enregistrée au club
-          </label>
-          <input
-            type="email"
-            id="loginEmailInput"
-            required
-            autocomplete="email"
-            placeholder="mh@soulsystem.net"
-            class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold"
-          >
+          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Adresse Email enregistrée au club</label>
+          <input type="email" id="loginEmailInput" required placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
         </div>
 
         <div>
-          <label for="loginPasswordInput" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">
-            Mot de passe
-          </label>
-          <input
-            type="password"
-            id="loginPasswordInput"
-            required
-            autocomplete="current-password"
-            placeholder="••••••••"
-            class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold"
-          >
+          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Code PIN Personnel (4 chiffres)</label>
+          <input type="password" id="loginPinInput" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-center text-xl tracking-[0.6em] text-gold font-extrabold focus:outline-none focus:border-gold">
         </div>
-
-        <p id="authErrorMsg" class="hidden text-xs text-red-400 font-semibold bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></p>
 
         <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-xl bg-gold text-black font-extrabold text-xs uppercase tracking-wider hover:bg-gold-light transition shadow-lg">
           🔐 Se Connecter à mon Espace
         </button>
+
+        <div class="text-center pt-1">
+          <button type="button" onclick="basculerModeAuth('setupPin')" class="text-xs text-gold hover:underline font-semibold">
+            Première connexion ou PIN oublié ? Définir mon Code PIN →
+          </button>
+        </div>
+      </form>
+
+      <!-- FORMULAIRE 2 : CRÉATION / RÉINITIALISATION CODE PIN -->
+      <form id="setupPinForm" onsubmit="enregistrerNouveauPin(event)" class="hidden space-y-4">
+        <div class="bg-carbone/80 p-3 rounded-xl border border-white/10 text-[11px] text-gray-300">
+          Renseignez l'adresse email enregistrée lors de votre inscription au club afin d'activer votre code PIN à 4 chiffres.
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Email Adhérent / Parent</label>
+          <input type="email" id="setupEmailInput" required placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-300 uppercase mb-1">Nouveau PIN (4 chiffres)</label>
+            <input type="password" id="setupPin1" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.4em] text-gold font-extrabold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-300 uppercase mb-1">Confirmer le PIN</label>
+            <input type="password" id="setupPin2" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.4em] text-gold font-extrabold">
+          </div>
+        </div>
+
+        <button type="submit" id="btnSetupPinSubmit" class="w-full py-3.5 rounded-xl bg-emerald-500 text-black font-extrabold text-xs uppercase tracking-wider hover:bg-emerald-400 transition shadow-lg">
+          ✅ Activer mon Code PIN & Entrer
+        </button>
+
+        <div class="text-center pt-1">
+          <button type="button" onclick="basculerModeAuth('login')" class="text-xs text-gray-400 hover:text-white font-semibold">
+            ← Retour à la connexion
+          </button>
+        </div>
       </form>
     </div>
   </div>
 
-<script>
-    (() => {
-      const form = document.getElementById("loginForm");
-      if (!form || form.dataset.authBound === "true") return;
-      form.dataset.authBound = "true";
-
-      const emailInput = document.getElementById("loginEmailInput");
-      const passwordInput = document.getElementById("loginPasswordInput");
-      const submitBtn = document.getElementById("btnLoginSubmit");
-      const errorEl = document.getElementById("authErrorMsg");
-
-      const hideError = () => {
-        if (!errorEl) return;
-        errorEl.textContent = "";
-        errorEl.classList.add("hidden");
-      };
-
-      const showError = (msg) => {
-        if (!errorEl) return;
-        errorEl.textContent = msg;
-        errorEl.classList.remove("hidden");
-      };
-
-      emailInput?.addEventListener("input", hideError);
-      passwordInput?.addEventListener("input", hideError);
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        hideError();
-
-        const email = (emailInput?.value || "").trim().toLowerCase();
-        const password = passwordInput?.value || "";
-
-        if (!email || !password) {
-          showError("Veuillez saisir votre email et votre mot de passe.");
-          return;
-        }
-
-        if (!window.supabaseClient?.auth) {
-          showError("Service d'authentification indisponible.");
-          return;
-        }
-
-        if (submitBtn) submitBtn.disabled = true;
-
-        try {
-          const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-            email,
-            password
-          });
-
-          if (error) {
-            showError(error.message || "Identifiants invalides.");
-            return;
-          }
-
-          if (typeof applySupabaseSession === "function") {
-            await applySupabaseSession(data.session);
-          }
-
-          if (passwordInput) passwordInput.value = "";
-        } catch (_err) {
-          showError("Erreur réseau lors de la connexion.");
-        } finally {
-          if (submitBtn) submitBtn.disabled = false;
-        }
-      });
-    })();
-  </script>
-  
   <!-- ========================================================= -->
   <!-- APPLICATION PRINCIPALE (AFFICHÉE APRÈS AUTHENTIFICATION)  -->
   <!-- ========================================================= -->
@@ -395,31 +338,10 @@
           <button onclick="basculerOnglet('planning')" id="tabPlan" class="px-4 py-2 rounded-xl bg-carbone border border-white/10 text-gray-300 font-bold text-xs hover:border-gold">📅 Planning & Inscriptions</button>
           <button onclick="basculerOnglet('monprofil')" id="tabProf" class="px-4 py-2 rounded-xl bg-carbone border border-white/10 text-gray-300 font-bold text-xs hover:border-gold">👤 Mon Profil & Famille</button>
           <button onclick="basculerOnglet('classement')" id="tabClass" class="px-4 py-2 rounded-xl bg-carbone border border-white/10 text-gray-300 font-bold text-xs hover:border-gold">🏆 Classement Général</button>
-          <button onclick="basculerOnglet('mur')" id="tabMur" class="px-4 py-2 rounded-xl bg-carbone border border-white/10 text-gray-300 font-bold text-xs hover:border-gold">🔥 Mur Oss</button>
           <button onclick="basculerOnglet('compta')" id="tabCompta" class="btnProfOnly hidden px-4 py-2 rounded-xl bg-carbone border border-gold/40 text-gold font-bold text-xs hover:bg-gold/10">💳 Comptabilité, Paheko & HelloAsso</button>
           <button onclick="basculerOnglet('analytics')" id="tabAnalytics" class="btnProfOnly hidden px-4 py-2 rounded-xl bg-carbone border border-gold/40 text-gold font-bold text-xs hover:bg-gold/10">📈 Analytics Club</button>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- ONGLET MUR "OSS"                                          -->
-        <!-- ========================================================= -->
-        <div id="sectionMur" class="hidden space-y-6">
-          <section id="mur-oss-section" class="card-luxe p-6 rounded-2xl space-y-4">
-            <h2 class="text-lg font-bold text-white">Mur Oss</h2>
-
-            <!-- Visible uniquement si l'utilisateur connecté est le coach -->
-            <form id="mur-oss-form" style="display:none;" class="space-y-3">
-              <textarea id="mur-message" placeholder="Message du coach..." required class="w-full p-3 rounded-xl bg-carbone border border-white/10 text-white"></textarea>
-              <input id="mur-youtube" type="url" placeholder="Lien YouTube (optionnel)" class="w-full p-3 rounded-xl bg-carbone border border-white/10 text-white" />
-              <input id="mur-images" type="file" accept="image/jpeg,image/png,image/webp" multiple class="text-xs text-gray-300" />
-              <div id="mur-tags-container"></div>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs">Publier</button>
-            </form>
-
-            <div id="mur-oss-feed" class="space-y-4"></div>
-          </section>
-        </div>
-        
         <!-- ========================================================= -->
         <!-- ONGLET 1 : DASHBOARD & RADAR COMPLET DES 10 POINTS        -->
         <!-- ========================================================= -->
@@ -744,7 +666,7 @@
               </select>
             </div>
 
-            <!-- GESTION DU GRADE & STATUT COMPTE (HEAD COACH UNIQUEMENT) -->
+            <!-- GESTION DU GRADE, CODE PIN & ACTIVATION COMPTE (HEAD COACH UNIQUEMENT) -->
             <div id="boxGradeEditCoach" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
               
               <div class="bg-carbone/80 p-4 rounded-xl border border-gold/40 flex flex-col justify-between gap-3">
@@ -775,10 +697,10 @@
                 </div>
               </div>
 
-            <div class="bg-carbone/80 p-4 rounded-xl border border-red-500/30 flex flex-col justify-between gap-3">
+              <div class="bg-carbone/80 p-4 rounded-xl border border-red-500/30 flex flex-col justify-between gap-3">
                 <div>
-                  <h3 class="text-xs font-bold text-red-400 uppercase">2. Facturation & Activation Manuelle</h3>
-                  <p class="text-[10px] text-gray-400">Activez manuellement un élève ou offrez son inscription (accès géré via Supabase Auth)</p>
+                  <h3 class="text-xs font-bold text-red-400 uppercase">2. Sécurité PIN, Facturation & Activation Manuelle</h3>
+                  <p class="text-[10px] text-gray-400">Activez manuellement un élève, offrez son inscription ou gérez son PIN</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <button onclick="ouvrirModalFacturation(currentEleveIndex)" class="px-3 py-2 rounded-lg font-extrabold bg-gold text-black hover:bg-gold-light transition">
@@ -789,6 +711,9 @@
                   </button>
                   <button id="btnToggleBloqueAcces" onclick="basculerBlocageMembre('BLOQUE_ACCES')" class="px-3 py-2 rounded-lg font-bold border transition">
                     🟢 Compte : Actif
+                  </button>
+                  <button onclick="reinitialiserPinParProf()" class="px-3 py-2 rounded-lg font-bold bg-carbone border border-gold/40 text-gold hover:bg-gold/10 transition">
+                    🔑 PIN
                   </button>
                 </div>
               </div>
@@ -1562,270 +1487,171 @@
             }
           },
           plugins: { legend: { display: false } }
-       }
+        }
       });
     }
 
-   const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbz8NPvlTaWe2zB4FPQZScEDYrVu0aVuJXX5IguXPUgAqALQO4IlRbaadHN4f_efURjt/exec";
+    function chargerElevesSheets() {
+      const badge = document.getElementById("syncStatusBadge");
+      const authBanner = document.getElementById("authStatusBanner");
+      const oldScript = document.getElementById("sheetsJsonpScript");
+      if (oldScript) oldScript.remove();
 
-async function chargerElevesSheets() {
-  const now = Date.now();
-  if (window.__sheetsLoading) return;
-  if (window.__lastSheetsLoadAt && now - window.__lastSheetsLoadAt < 5000) return;
-
-  window.__sheetsLoading = true;
-  window.__lastSheetsLoadAt = now;
-
-  const badge = document.getElementById("syncStatusBadge");
-  const authBanner = document.getElementById("authStatusBanner");
-  const oldScript = document.getElementById("sheetsJsonpScript");
-  if (oldScript) oldScript.remove();
-
-  if (typeof authBanner !== "undefined" && authBanner) {
-    authBanner.textContent = "Connexion sécurisée par mot de passe (Supabase Auth)";
-    authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
-  }
-
-  if (typeof GOOGLE_SHEETS_API_URL === "undefined" || !GOOGLE_SHEETS_API_URL) {
-    if (typeof badge !== "undefined" && badge) badge.textContent = "Supabase actif";
-    window.__sheetsLoading = false;
-    return;
-  }
-  if (typeof badge !== "undefined" && badge) badge.textContent = "Synchro Sheets...";
-
-  const callbackName = "sheetsCallback_" + Date.now();
-  const script = document.createElement("script");
-  script.id = "sheetsJsonpScript";
-  script.src = `${GOOGLE_SHEETS_API_URL}?callback=${callbackName}`;
-
-  window[callbackName] = (payload) => {
-    try {
-      delete window[callbackName];
-      script.remove();
-
-      if (!payload || payload.status !== "ok") {
-        if (badge) badge.textContent = "Erreur Sheets";
-        return;
-      }
-
-      if (Array.isArray(payload.eleves)) {
-        listeEleves = payload.eleves;
-      }
-      if (Array.isArray(payload.sessions)) {
-        sessionsPlanning = payload.sessions;
-      }
-      if (Array.isArray(payload.ecritures)) {
-        ecrituresCompta = payload.ecritures;
-      }
-
-      if (badge) badge.textContent = "Sheets + Supabase";
-      if (typeof renderEleves === "function") renderEleves();
-    } catch (err) {
-      if (badge) badge.textContent = "Erreur parse";
+      const script = document.createElement('script');
+      script.id = "sheetsJsonpScript";
+      script.src = GOOGLE_SHEETS_API_URL + "?callback=traiterSheetsData&t=" + Date.now();
+      script.onerror = function() {
+        badge.textContent = "⚠️ Hors ligne";
+        authBanner.textContent = "⚠️ Impossible de joindre la base des adhérents. Vérifiez votre connexion.";
+        authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-red-500/15 text-red-300 border border-red-500/40";
+      };
+      document.body.appendChild(script);
     }
-  };
 
-  script.onerror = () => {
-    delete window[callbackName];
-    script.remove();
-    if (badge) badge.textContent = "Hors ligne Sheets";
-  };
-
-  document.body.appendChild(script);
-
-  const tablesToTry = ["eleves", "membres", "profiles"];
-for (const tableName of tablesToTry) {
-  const { data, error } = await window.supabaseClient.from(tableName).select("*");
-  if (!error && Array.isArray(data) && data.length > 0) {
-    if (typeof listeEleves !== "undefined" && (!Array.isArray(listeEleves) || listeEleves.length === 0)) {
-      listeEleves = data;
-    }
-    break;
-  }
-}
-
-if (typeof chargerElevesSheets === "function") {
-  try {
-    await chargerElevesSheets();
-  } catch (err) {
-    console.error("chargerElevesSheets depuis fallback:", err);
-  }
-}
-
-if (typeof loggedUserEmail === "string" && loggedUserEmail && typeof synchroniserProfilFamilleDepuisEmail === "function") {
-  synchroniserProfilFamilleDepuisEmail(loggedUserEmail, Boolean(loggedUserIsProf));
-}
-if (typeof reconstruireEspaceFamille === "function") reconstruireEspaceFamille();
-if (typeof changerEleve === "function") changerEleve();
-}
-    
     function traiterSheetsData(data) {
-  const badge = document.getElementById("syncStatusBadge");
-  const authBanner = document.getElementById("authStatusBanner");
-  const rawList = Array.isArray(data) ? data : (data && data.eleves ? data.eleves : []);
+      const badge = document.getElementById("syncStatusBadge");
+      const authBanner = document.getElementById("authStatusBanner");
+      const rawList = Array.isArray(data) ? data : (data && data.eleves ? data.eleves : []);
+      
+      if (rawList.length > 0) {
+        listeEleves = rawList.filter(e => getVal(e, ['NOM', 'PRENOM', 'Nom', 'Prenom']) !== "");
+        badge.textContent = `🟢 Connecté (${listeEleves.length} membres)`;
+        document.getElementById("totalElevesCount").textContent = `${listeEleves.length} inscrits`;
 
-  try {
-    if (rawList.length > 0) {
-      listeEleves = rawList.filter(e => getVal(e, ['NOM', 'PRENOM', 'Nom', 'Prenom']) !== "");
-      if (badge) badge.textContent = `🟢 Connecté (${listeEleves.length} membres)`;
-      const totalEl = document.getElementById("totalElevesCount");
-      if (totalEl) totalEl.textContent = `${listeEleves.length} inscrits`;
-
-      if (authBanner) {
-        authBanner.textContent = "🟢 Base adhérents synchronisée — Connexion par email et mot de passe";
+        authBanner.textContent = "🟢 Base adhérents synchronisée — Entrez votre email et votre PIN";
         authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
-      }
 
-      const selectDash = document.getElementById("eleveSelect");
-      const selectProf = document.getElementById("eleveSelectProfil");
-      if (selectDash) selectDash.innerHTML = "";
-      if (selectProf) selectProf.innerHTML = "";
+        const selectDash = document.getElementById("eleveSelect");
+        const selectProf = document.getElementById("eleveSelectProfil");
+        selectDash.innerHTML = "";
+        selectProf.innerHTML = "";
 
-      listeEleves.forEach((eleve, index) => {
-        const prenom = getVal(eleve, ['PRENOM', 'Prenom'], '');
-        const nom = getVal(eleve, ['NOM', 'Nom'], '');
-        const ceinture = getVal(eleve, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
-        const barrettes = parseInt(getVal(eleve, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
-        const bCours = isOui(getVal(eleve, ['BLOQUE_COURS'], 'NON'));
-        const bAcces = isOui(getVal(eleve, ['BLOQUE_ACCES'], 'NON'));
-        const flag = bAcces ? " ⏳" : (bCours ? " ⚠️" : "");
-        const labelOpt = `${prenom} ${nom} — ${ceinture} (${barrettes} bar.)${flag}`;
+        listeEleves.forEach((eleve, index) => {
+          const prenom = getVal(eleve, ['PRENOM', 'Prenom'], '');
+          const nom = getVal(eleve, ['NOM', 'Nom'], '');
+          const ceinture = getVal(eleve, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
+          const barrettes = parseInt(getVal(eleve, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
+          const bCours = isOui(getVal(eleve, ['BLOQUE_COURS'], 'NON'));
+          const bAcces = isOui(getVal(eleve, ['BLOQUE_ACCES'], 'NON'));
+          const flag = bAcces ? " ⏳" : (bCours ? " ⚠️" : "");
+          const labelOpt = `${prenom} ${nom} — ${ceinture} (${barrettes} bar.)${flag}`;
 
-        if (selectDash) {
           const opt1 = document.createElement("option");
           opt1.value = index;
           opt1.textContent = labelOpt;
           selectDash.appendChild(opt1);
-        }
 
-        if (selectProf) {
           const opt2 = document.createElement("option");
           opt2.value = index;
           opt2.textContent = labelOpt;
           selectProf.appendChild(opt2);
-        }
-      });
+        });
 
-const COACH_EMAILS = window.COACH_EMAILS || ["mh@soulsystem.net"];
-window.COACH_EMAILS = COACH_EMAILS;
-
-async function resolveIsCoach(session) {
-  const user = session?.user;
-  if (!user) return false;
-
-  const email = String(user.email || "").trim().toLowerCase();
-  const coachEmails = Array.isArray(window.COACH_EMAILS) ? window.COACH_EMAILS : ["mh@soulsystem.net"];
-  if (coachEmails.map((e) => String(e).trim().toLowerCase()).includes(email)) {
-    return true;
-  }
-
-  const metaRole = user.app_metadata?.role || user.user_metadata?.role;
-  if (metaRole === "coach" || metaRole === "prof" || metaRole === "admin") {
-    return true;
-  }
-
-  if (window.supabaseClient) {
-    try {
-      const { data, error } = await window.supabaseClient
-        .from("profiles")
-        .select("role, is_coach")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (!error && data) {
-        return Boolean(data.is_coach || data.role === "coach" || data.role === "prof");
+        actualiserCarteCoachPourEleves();
+        genererClassement();
       }
-    } catch (err) {
-      console.error("resolveIsCoach profiles fallback:", err);
-    }
-  }
 
-  return false;
-}
-    
-async function applySupabaseSession(session) {
-  const user = session?.user || null;
-  window.currentAuthUserId = user?.id || null;
+      listeSessions = (data && Array.isArray(data.sessions)) ? data.sessions : [];
+      listeEcrituresCompta = (data && Array.isArray(data.ecritures)) ? data.ecritures : [];
+      driveFilesPending = (data && Array.isArray(data.driveFilesPending)) ? data.driveFilesPending : [];
 
-  const authGate = document.getElementById("authGateScreen");
-  const shell = document.getElementById("authenticatedShell");
-
-  if (!user) {
-    loggedUserEmail = "";
-    loggedUserIsProf = false;
-    if (shell) shell.classList.add("hidden");
-    if (authGate) authGate.classList.remove("hidden");
-    return;
-  }
-
-  if (authGate) authGate.classList.add("hidden");
-  if (shell) shell.classList.remove("hidden");
-
-  loggedUserEmail = String(user.email || "").trim().toLowerCase();
-  loggedUserIsProf = await resolveIsCoach(session);
-
-  if (typeof chargerElevesSheets === "function" && (!Array.isArray(listeEleves) || listeEleves.length === 0)) {
-    try {
-      await chargerElevesSheets();
-    } catch (err) {
-      console.error("Erreur chargement élèves Sheets:", err);
-    }
-  }
-
-  if (typeof synchroniserProfilFamilleDepuisEmail === "function") {
-    synchroniserProfilFamilleDepuisEmail(loggedUserEmail, loggedUserIsProf);
-  }
-
-  const refreshFns = [
-    typeof reconstruireEspaceFamille === "function" ? reconstruireEspaceFamille : null,
-    typeof changerEleve === "function" ? changerEleve : null,
-    typeof actualiserAlerteBarrettes === "function" ? actualiserAlerteBarrettes : null,
-    typeof verifierAnniversairesDuJour === "function" ? verifierAnniversairesDuJour : null,
-    typeof actualiserTableauComptaEtApprovals === "function" ? actualiserTableauComptaEtApprovals : null,
-    typeof actualiserGraphiquesAnalytics === "function" ? actualiserGraphiquesAnalytics : null
-  ];
-
-  for (const fn of refreshFns) {
-    if (fn) {
-      try { fn(); } catch (e) { console.error(fn.name, e); }
-    }
-  }
-
-      if (typeof loadWallPosts === "function") {
-        try {
-          loadWallPosts(window.supabaseClient, loggedUserIsProf, window.currentAuthUserId || null);
-        } catch (e) {
-          console.error("loadWallPosts", e);
+      if (!loggedUserEmail) {
+        const savedEmail = localStorage.getItem("ssjj_auth_email");
+        const savedPin = localStorage.getItem("ssjj_auth_pin");
+        if (savedEmail && savedPin) {
+          authentifierAvecIdentifiants(savedEmail, savedPin, true);
         }
+      } else {
+        reconstruireEspaceFamille();
+        changerEleve();
+        actualiserAlerteBarrettes();
+        verifierAnniversairesDuJour();
+        actualiserTableauComptaEtApprovals();
+        actualiserGraphiquesAnalytics();
+      }
+
+      afficherSessionsPlanning();
+    }
+
+    // =========================================================
+    // AUTHENTIFICATION SÉCURISÉE & GESTION FAMILLE
+    // =========================================================
+    function basculerModeAuth(mode) {
+      if (mode === 'setupPin') {
+        document.getElementById("loginForm").classList.add("hidden");
+        document.getElementById("setupPinForm").classList.remove("hidden");
+        const typedEmail = document.getElementById("loginEmailInput").value.trim();
+        if (typedEmail) document.getElementById("setupEmailInput").value = typedEmail;
+      } else {
+        document.getElementById("setupPinForm").classList.add("hidden");
+        document.getElementById("loginForm").classList.remove("hidden");
       }
     }
 
-   if (window.supabaseClient?.auth && !window.__soulAuthListenerAttached) {
-  window.__soulAuthListenerAttached = true;
-  window.supabaseClient.auth.onAuthStateChange((_event, session) => {
-    void applySupabaseSession(session);
-  });
-  window.supabaseClient.auth.getSession().then(({ data }) => {
-    if (data?.session) {
-      void applySupabaseSession(data.session);
+    function tenterConnexion(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPinInput").value.trim();
+      authentifierAvecIdentifiants(email, pin, false);
     }
-  });
-}
 
-    function synchroniserProfilFamilleDepuisEmail(email, isCoach) {
-      const normalizedEmail = String(email || "").trim().toLowerCase();
-      if (!normalizedEmail || !Array.isArray(listeEleves)) return;
+    function authentifierAvecIdentifiants(email, pin, silencieux) {
+      if (listeEleves.length === 0) {
+        if (!silencieux) alert("⏳ Chargement de la base en cours, réessayez dans 2 secondes.");
+        return;
+      }
+
       const matchingMembers = listeEleves
         .map((el, idx) => ({ el, idx }))
-        .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === normalizedEmail);
+        .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === email);
 
-      loggedUserEmail = normalizedEmail;
-      loggedUserIsProf = Boolean(isCoach);
+      if (matchingMembers.length === 0) {
+        if (!silencieux) {
+          alert("❌ Adresse email introuvable dans la liste des adhérents du club.");
+        } else {
+          localStorage.removeItem("ssjj_auth_email");
+          localStorage.removeItem("ssjj_auth_pin");
+        }
+        return;
+      }
+
+      const storedPins = matchingMembers
+        .map(({ el }) => String(getVal(el, ['CODE_PIN'], '')).trim())
+        .filter(Boolean);
+
+      if (storedPins.length === 0) {
+        if (!silencieux) {
+          alert("🔑 Aucun code PIN n'est encore activé pour cette adresse email.\nVeuillez créer votre code PIN à 4 chiffres.");
+          basculerModeAuth('setupPin');
+          document.getElementById("setupEmailInput").value = email;
+        }
+        return;
+      }
+
+      if (!storedPins.includes(pin)) {
+        if (!silencieux) {
+          alert("🚫 Code PIN incorrect.");
+        } else {
+          localStorage.removeItem("ssjj_auth_email");
+          localStorage.removeItem("ssjj_auth_pin");
+        }
+        return;
+      }
+
+      loggedUserEmail = email;
+      localStorage.setItem("ssjj_auth_email", email);
+      localStorage.setItem("ssjj_auth_pin", pin);
+
+      const isProfAccount = (email === PROF_MASTER_EMAIL) || matchingMembers.some(({ el }) =>
+        String(getVal(el, ['ROLE'], '')).toLowerCase().includes('prof') ||
+        String(getVal(el, ['NOM'], '')).toLowerCase().includes('huambachano')
+      );
+
+      loggedUserIsProf = isProfAccount;
       familyMemberIndices = matchingMembers.map(m => m.idx);
 
-      if (familyMemberIndices.length === 0) return;
-
       let defaultIdx = familyMemberIndices[0];
-      if (!loggedUserIsProf && familyMemberIndices.length > 1) {
+      if (!isProfAccount && familyMemberIndices.length > 1) {
         const parentEntry = matchingMembers.find(({ el }) => {
           const age = calculerAge(getVal(el, ['DATE_NAISSANCE'], ''));
           return age === null || age >= 18;
@@ -1834,33 +1660,83 @@ async function applySupabaseSession(session) {
       }
 
       currentEleveIndex = defaultIdx;
-      const sel1 = document.getElementById("eleveSelect");
-      const sel2 = document.getElementById("eleveSelectProfil");
-      if (sel1) sel1.value = String(defaultIdx);
-      if (sel2) sel2.value = String(defaultIdx);
+      document.getElementById("eleveSelect").value = String(defaultIdx);
+      document.getElementById("eleveSelectProfil").value = String(defaultIdx);
 
-      if (typeof reconstruireEspaceFamille === "function") reconstruireEspaceFamille();
-      if (typeof changerEleve === "function") changerEleve();
-      if (typeof actualiserTableauComptaEtApprovals === "function") actualiserTableauComptaEtApprovals();
+      document.getElementById("authGateScreen").classList.add("hidden");
+      document.getElementById("authenticatedShell").classList.remove("hidden");
+
+      appliquerDroitsSession();
+      reconstruireEspaceFamille();
+      changerEleve();
+      actualiserTableauComptaEtApprovals();
     }
 
- async function deconnecterUtilisateur() {
+    async function enregistrerNouveauPin(e) {
+      e.preventDefault();
+      const email = document.getElementById("setupEmailInput").value.trim().toLowerCase();
+      const pin1 = document.getElementById("setupPin1").value.trim();
+      const pin2 = document.getElementById("setupPin2").value.trim();
+
+      if (!/^\d{4}$/.test(pin1)) {
+        alert("⚠️ Le code PIN doit contenir exactement 4 chiffres.");
+        return;
+      }
+      if (pin1 !== pin2) {
+        alert("⚠️ Les deux codes PIN ne correspondent pas.");
+        return;
+      }
+
+      const matchingMembers = listeEleves.filter(el =>
+        String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === email
+      );
+
+      if (matchingMembers.length === 0) {
+        alert("❌ Cette adresse email n'est pas enregistrée dans le fichier des adhérents du club.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSetupPinSubmit");
+      btn.disabled = true;
+      btn.textContent = "⏳ Enregistrement du PIN...";
+
+      try {
+        await fetch(GOOGLE_SHEETS_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "setPin",
+            email: email,
+            pin: pin1
+          })
+        });
+
+        matchingMembers.forEach(el => {
+          el.CODE_PIN = pin1;
+          el.HAS_PIN = "OUI";
+        });
+
+        alert("✅ Votre Code PIN a été activé ! Connexion en cours...");
+        authentifierAvecIdentifiants(email, pin1, false);
+      } catch (err) {
+        alert("❌ Erreur réseau : " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ Activer mon Code PIN & Entrer";
+      }
+    }
+
+    function deconnecterUtilisateur() {
       loggedUserEmail = "";
       loggedUserIsProf = false;
       familyMemberIndices = [];
       localStorage.removeItem("ssjj_auth_email");
       localStorage.removeItem("ssjj_auth_pin");
 
-      if (window.supabaseClient?.auth) {
-        await window.supabaseClient.auth.signOut();
-      }
-
-      const passInput = document.getElementById("loginPasswordInput");
-      if (passInput) passInput.value = "";
-
-      const shell = document.getElementById("authenticatedShell") || document.getElementById("appShell");
-      shell?.classList.add("hidden");
-      document.getElementById("authGateScreen")?.classList.remove("hidden");
+      document.getElementById("loginPinInput").value = "";
+      document.getElementById("authenticatedShell").classList.add("hidden");
+      document.getElementById("authGateScreen").classList.remove("hidden");
     }
 
     function appliquerDroitsSession() {
@@ -2255,24 +2131,18 @@ async function applySupabaseSession(session) {
       const nouveauStatut = dejaRapproche ? "À rapprocher Crédit Mutuel" : "Rapproché Crédit Mutuel";
       const ec = listeEcrituresCompta.find(x => String(getVal(x, ['ID_ECRITURE'], '')) === String(idEcriture));
       if (ec) ec.STATUT_RAPPROCHEMENT = nouveauStatut;
-      if (typeof actualiserTableauComptaEtApprovals === "function") {
-        actualiserTableauComptaEtApprovals();
-      }
+      actualiserTableauComptaEtApprovals();
 
-      try {
-        await fetch(GOOGLE_SHEETS_API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "toggleRapprochementCompta",
-            idEcriture: idEcriture,
-            statut: nouveauStatut
-          })
-        });
-      } catch (err) {
-        console.warn("Erreur sync rapprochement Sheets:", err);
-      }
+      await fetch(GOOGLE_SHEETS_API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "toggleRapprochementCompta",
+          idEcriture: idEcriture,
+          statut: nouveauStatut
+        })
+      });
     }
 
     // Export CSV directement compatible avec l'import Paheko (Comptabilité > Opérations > Importer)
@@ -2332,113 +2202,73 @@ async function applySupabaseSession(session) {
     }
 
     // =========================================================
-    // FAMILLE & ENFANTS + SYNC SELECTS COACH
+    // FAMILLE & ENFANTS
     // =========================================================
-    function synchroniserSelectsCoach() {
-      if (!Array.isArray(listeEleves) || listeEleves.length === 0) return;
-
-      ["eleveSelect", "eleveSelectProfil"].forEach((id) => {
-        const sel = document.getElementById(id);
-        if (!sel) return;
-
-        const prev = sel.value;
-        sel.innerHTML = "";
-
-        listeEleves.forEach((el, idx) => {
-          const opt = document.createElement("option");
-          opt.value = String(idx);
-          const prenom = getVal(el, ["PRENOM", "Prenom", "prenom"], "");
-          const nom = getVal(el, ["NOM", "Nom", "nom"], "");
-          const ceinture = getVal(el, ["CEINTURE_ACTUELLE", "CEINTURE_ACTuELLE", "CEINTURE"], "");
-          const label = `${prenom} ${nom}`.trim();
-          opt.textContent = label ? (ceinture ? `${label} — ${ceinture}` : label) : `Élève ${idx + 1}`;
-          sel.appendChild(opt);
-        });
-
-        if (prev && sel.querySelector(`option[value="${prev}"]`)) {
-          sel.value = prev;
-        } else {
-          sel.value = "0";
-        }
-      });
-    }
-    window.synchroniserSelectsCoach = synchroniserSelectsCoach;
-
     function reconstruireEspaceFamille() {
-      const headerSwitcher = document.getElementById("headerFamilySwitcher");
       if (loggedUserIsProf) {
-        if (headerSwitcher) headerSwitcher.classList.add("hidden");
-        synchroniserSelectsCoach();
+        document.getElementById("headerFamilySwitcher").classList.add("hidden");
         return;
       }
 
       familyMemberIndices = listeEleves
         .map((el, idx) => ({ el, idx }))
-        .filter(({ el }) => String(getVal(el, ["EMAIL", "Email"], "")).trim().toLowerCase() === loggedUserEmail)
-        .map((m) => m.idx);
+        .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === loggedUserEmail)
+        .map(m => m.idx);
 
+      const headerSwitcher = document.getElementById("headerFamilySwitcher");
       const headerSelect = document.getElementById("familyProfileSelectHeader");
       const grid = document.getElementById("familyMembersGrid");
 
-      if (headerSelect) headerSelect.innerHTML = "";
-      if (grid) grid.innerHTML = "";
+      headerSelect.innerHTML = "";
+      grid.innerHTML = "";
 
-      if (headerSwitcher) {
-        if (familyMemberIndices.length > 1) {
-          headerSwitcher.classList.remove("hidden");
-        } else {
-          headerSwitcher.classList.add("hidden");
-        }
+      if (familyMemberIndices.length > 1) {
+        headerSwitcher.classList.remove("hidden");
+      } else {
+        headerSwitcher.classList.add("hidden");
       }
 
-      familyMemberIndices.forEach((idx) => {
+      familyMemberIndices.forEach(idx => {
         const el = listeEleves[idx];
-        const prenom = getVal(el, ["PRENOM"], "");
-        const nom = getVal(el, ["NOM"], "");
-        const ceinture = getVal(el, ["CEINTURE_ACTUELLE"], "Ceinture Blanche");
-        const barrettes = parseInt(getVal(el, ["BARRETTES", "NOMBRE_BARRETTES"], 0)) || 0;
-        const age = calculerAge(getVal(el, ["DATE_NAISSANCE"], ""));
-        const catLabel = age !== null ? `${age} ans` : getVal(el, ["CATEGORIE"], "Membre");
-        const isCurrent = idx === currentEleveIndex;
+        const prenom = getVal(el, ['PRENOM'], '');
+        const nom = getVal(el, ['NOM'], '');
+        const ceinture = getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Blanche');
+        const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
+        const age = calculerAge(getVal(el, ['DATE_NAISSANCE'], ''));
+        const catLabel = age !== null ? `${age} ans` : getVal(el, ['CATEGORIE'], 'Membre');
+        const isCurrent = (idx === currentEleveIndex);
 
-        if (headerSelect) {
-          const opt = document.createElement("option");
-          opt.value = String(idx);
-          opt.textContent = `${prenom} ${nom} (${catLabel})`;
-          headerSelect.appendChild(opt);
-        }
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${prenom} ${nom} (${catLabel})`;
+        headerSelect.appendChild(opt);
 
-        if (grid) {
-          const card = document.createElement("div");
-          card.onclick = () => selectionnerMembreDepuisFamille(idx);
-          card.className = `p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${
-            isCurrent ? "bg-gold/15 border-gold" : "bg-carbone/80 border-white/10 hover:border-gold/50"
-          }`;
-          card.innerHTML = `
-            <div>
-              <p class="text-xs font-extrabold text-white">${prenom} ${nom}</p>
-              <p class="text-[11px] text-gold font-semibold">${ceinture} • ${barrettes} bar.</p>
-              <p class="text-[10px] text-gray-400">${catLabel}</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${
-              isCurrent ? "bg-gold text-black" : "bg-white/10 text-gray-300"
-            }">${isCurrent ? "Actif" : "Sélectionner"}</span>
-          `;
-          grid.appendChild(card);
-        }
+        const card = document.createElement("div");
+        card.onclick = () => selectionnerMembreDepuisFamille(idx);
+        card.className = `p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${
+          isCurrent ? 'bg-gold/15 border-gold' : 'bg-carbone/80 border-white/10 hover:border-gold/50'
+        }`;
+        card.innerHTML = `
+          <div>
+            <p class="text-xs font-extrabold text-white">${prenom} ${nom}</p>
+            <p class="text-[11px] text-gold font-semibold">${ceinture} • ${barrettes} bar.</p>
+            <p class="text-[10px] text-gray-400">${catLabel}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${
+            isCurrent ? 'bg-gold text-black' : 'bg-white/10 text-gray-300'
+          }">${isCurrent ? 'Actif' : 'Sélectionner'}</span>
+        `;
+        grid.appendChild(card);
       });
 
-      if (headerSelect) {
-        headerSelect.value = String(currentEleveIndex);
-      }
+      headerSelect.value = String(currentEleveIndex);
     }
 
     function selectionnerMembreDepuisFamille(idx) {
       const parsed = parseInt(idx);
       if (!familyMemberIndices.includes(parsed)) return;
       currentEleveIndex = parsed;
-      const sel = document.getElementById("eleveSelect");
-      if (sel) sel.value = String(parsed);
+      document.getElementById("eleveSelect").value = String(parsed);
       reconstruireEspaceFamille();
       changerEleve();
     }
@@ -2447,7 +2277,7 @@ async function applySupabaseSession(session) {
       document.getElementById("parentEmailDisplayModal").textContent = loggedUserEmail;
       document.getElementById("childPrenomInput").value = "";
       const activeEl = listeEleves[currentEleveIndex];
-      document.getElementById("childNomInput").value = activeEl ? getVal(activeEl, ["NOM"], "") : "";
+      document.getElementById("childNomInput").value = activeEl ? getVal(activeEl, ['NOM'], '') : "";
       document.getElementById("childDobInput").value = "";
       document.getElementById("modalAddChild").classList.remove("hidden");
     }
@@ -2466,8 +2296,9 @@ async function applySupabaseSession(session) {
       if (!prenom || !nom || !dob) return;
 
       const parentEl = listeEleves[currentEleveIndex] || {};
+      const parentPin = localStorage.getItem("ssjj_auth_pin") || String(getVal(parentEl, ['CODE_PIN'], '')).trim();
       const age = calculerAge(dob);
-      const categorie = age !== null && age < 12 ? "Enfant" : age !== null && age < 16 ? "Ados" : "Adulte";
+      const categorie = (age !== null && age < 12) ? "Enfant" : ((age !== null && age < 16) ? "Ados" : "Adulte");
 
       const newMember = {
         PRENOM: prenom,
@@ -2476,17 +2307,18 @@ async function applySupabaseSession(session) {
         CATEGORIE: categorie,
         DATE_NAISSANCE: dob,
         EMAIL: loggedUserEmail,
-        TELEPHONE: getVal(parentEl, ["TELEPHONE"], ""),
-        ADRESSE: getVal(parentEl, ["ADRESSE"], ""),
-        VILLE: getVal(parentEl, ["VILLE"], ""),
-        CEINTURE_ACTUELLE: "Ceinture Blanche",
+        TELEPHONE: getVal(parentEl, ['TELEPHONE'], ''),
+        ADRESSE: getVal(parentEl, ['ADRESSE'], ''),
+        VILLE: getVal(parentEl, ['VILLE'], ''),
+        CEINTURE_ACTuELLE: "Ceinture Blanche",
         BARRETTES: 0,
         TOTAL_COURS: 0,
         LICENCE_CFJJB: "En cours",
         STATUT_INSCRIPTION: "En attente",
         ROLE: "Élève",
         BLOQUE_COURS: "OUI",
-        BLOQUE_ACCES: "OUI"
+        BLOQUE_ACCES: "OUI",
+        CODE_PIN: parentPin
       };
 
       const btn = document.getElementById("btnSaveChildSubmit");
@@ -2519,7 +2351,35 @@ async function applySupabaseSession(session) {
         btn.textContent = "➕ Ajouter l'Enfant";
       }
     }
-    
+
+    async function reinitialiserPinParProf() {
+      if (!loggedUserIsProf) return;
+      const el = listeEleves[currentEleveIndex];
+      if (!el) return;
+      const prenom = getVal(el, ['PRENOM'], '');
+      const nom = getVal(el, ['NOM'], '');
+      const email = getVal(el, ['EMAIL'], '');
+      const currentPin = String(getVal(el, ['CODE_PIN'], '')).trim();
+
+      const nouveauPin = prompt(
+        `Gestion Code PIN pour ${prenom} ${nom} (${email || "Sans email"})\n` +
+        `PIN actuel : ${currentPin || "Non défini"}\n\n` +
+        `Entrez un nouveau code PIN à 4 chiffres :`,
+        currentPin || ""
+      );
+
+      if (nouveauPin === null) return;
+      if (!/^\d{4}$/.test(nouveauPin.trim())) {
+        alert("⚠️ Le code PIN doit comporter exactement 4 chiffres.");
+        return;
+      }
+
+      const ok = await envoyerMiseAJourSheets({ CODE_PIN: nouveauPin.trim(), HAS_PIN: "OUI" }, null, "");
+      if (ok) {
+        alert(`🔑 Code PIN mis à jour (${nouveauPin.trim()}) pour ${prenom} ${nom}.`);
+      }
+    }
+
     // =========================================================
     // FICHE COACH & ANNIVERSAIRES
     // =========================================================
@@ -2534,7 +2394,7 @@ async function applySupabaseSession(session) {
       const prenom = getVal(coach, ['PRENOM'], 'Martin');
       const nom = getVal(coach, ['NOM'], 'Huambachano');
       const fullName = `${prenom} ${nom}`.trim();
-      const ceinture = getVal(coach, ['CEINTURE_ACTUELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Marron');
+      const ceinture = getVal(coach, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Marron');
       const barrettes = parseInt(getVal(coach, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
       const dob = getVal(coach, ['DATE_NAISSANCE'], 'Non renseignée');
       const tel = getVal(coach, ['TELEPHONE'], 'Non renseigné');
@@ -2570,7 +2430,7 @@ async function applySupabaseSession(session) {
           const prenom = getVal(el, ['PRENOM'], '');
           const nom = getVal(el, ['NOM'], '');
           const age = calculerAge(dob);
-          const ceinture = getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Blanche');
+          const ceinture = getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE'], 'Ceinture Blanche');
           const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
           anniversaires.push(`🎉 <strong>${prenom} ${nom}</strong> fête ses <strong>${age} ans</strong> aujourd'hui — <span class="text-gold">${ceinture} (${barrettes} barrette(s))</span>`);
         }
@@ -3001,7 +2861,7 @@ async function applySupabaseSession(session) {
         const prenom = getVal(el, ['PRENOM', 'Prenom'], 'Élève');
         const nom = getVal(el, ['NOM', 'Nom'], '');
         const fullName = `${prenom} ${nom}`.trim();
-        const ceinture = getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
+        const ceinture = getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
         const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
         const cours = parseInt(getVal(el, ['TOTAL_COURS', 'COURS'], 0)) || 0;
         const estPreInscrit = inscritsLower.includes(fullName.toLowerCase());
@@ -3011,16 +2871,21 @@ async function applySupabaseSession(session) {
         row.setAttribute("data-name", fullName.toLowerCase());
 
         row.innerHTML = `
-          <div class="flex items-center gap-3">
-            <input type="checkbox" class="appel-checkbox accent-gold w-4 h-4" value="${idx}" ${estPreInscrit ? "checked" : ""} onchange="majCompteurAppel()">
+          <div class="flex items-center space-x-3">
+            <input type="checkbox" value="${idx}" ${estPreInscrit ? 'checked' : ''} onchange="majCompteurAppel()" class="appel-checkbox w-5 h-5 accent-[#D4AF37] rounded cursor-pointer">
             <div>
-              <p class="text-xs font-bold text-white">${fullName}</p>
-              <p class="text-[10px] text-gray-400">${ceinture} • ${barrettes} barrette(s)</p>
+              <div class="flex items-center gap-2">
+                <p class="text-xs font-bold text-white">${fullName}</p>
+                ${estPreInscrit ? '<span class="px-1.5 py-0.5 rounded bg-gold/20 text-gold text-[9px] font-bold">INSCRIT</span>' : ''}
+              </div>
+              <p class="text-[10px] text-gold">${ceinture} • ${barrettes} barrette(s)</p>
             </div>
           </div>
-          <span class="text-xs font-bold text-gold">
-            ${cours} cours → <span class="text-emerald-400">${cours + 1}</span>
-          </span>
+          <div class="text-right">
+            <span class="px-2.5 py-1 rounded-lg bg-anthracite border border-white/10 text-[11px] font-bold text-gray-300">
+              ${cours} cours → <span class="text-emerald-400">${cours + 1}</span>
+            </span>
+          </div>
         `;
         listContainer.appendChild(row);
       });
@@ -3104,7 +2969,7 @@ async function applySupabaseSession(session) {
       const prenom = getVal(el, ['PRENOM', 'Prenom'], 'Membre');
       const nom = getVal(el, ['NOM', 'Nom'], '');
       const fullName = `${prenom} ${nom}`.trim();
-      const ceintureRaw = String(getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche'));
+      const ceintureRaw = String(getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche'));
       const barrettes = Math.min(4, Math.max(0, parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0));
       const cours = parseInt(getVal(el, ['TOTAL_COURS', 'COURS'], 0)) || 0;
       const role = getVal(el, ['ROLE', 'Role'], 'Élève');
@@ -3286,68 +3151,38 @@ async function applySupabaseSession(session) {
     }
 
     async function enregistrerStatsSparring() {
-  if (typeof actualiserRadarDepuisInputs === "function") {
-    actualiserRadarDepuisInputs();
-  }
+      actualiserRadarDepuisInputs();
+      const btn = document.getElementById("btnSaveSparring");
+      const p = document.getElementById("periodeSelector").value;
+      const suffix = p === 'm1' ? '_M1' : (p === 'cumul' ? '_CUMUL' : '');
 
-  const btn = document.getElementById("btnSaveSparring");
-  const periodeEl = document.getElementById("periodeSelector");
-  const p = periodeEl ? periodeEl.value : "courant";
-  const suffix = p === "m1" ? "_M1" : (p === "cumul" ? "_CUMUL" : "");
-  const periodeKey = suffix ? suffix.slice(1).toLowerCase() : "courant";
+      const updates = {};
+      updates['TD_WIN' + suffix] = parseInt(document.getElementById('tdWin').value) || 0;
+      updates['TD_LOSS' + suffix] = parseInt(document.getElementById('tdLoss').value) || 0;
+      updates['PULL_WIN' + suffix] = parseInt(document.getElementById('pullWin').value) || 0;
+      updates['PULL_LOSS' + suffix] = parseInt(document.getElementById('pullLoss').value) || 0;
+      updates['PASS_WIN' + suffix] = parseInt(document.getElementById('passWin').value) || 0;
+      updates['PASS_LOSS' + suffix] = parseInt(document.getElementById('passLoss').value) || 0;
+      updates['MOUNT_WIN' + suffix] = parseInt(document.getElementById('mountWin').value) || 0;
+      updates['MOUNT_LOSS' + suffix] = parseInt(document.getElementById('mountLoss').value) || 0;
+      updates['SIDE_WIN' + suffix] = parseInt(document.getElementById('sideWin').value) || 0;
+      updates['SIDE_LOSS' + suffix] = parseInt(document.getElementById('sideLoss').value) || 0;
+      updates['NS_WIN' + suffix] = parseInt(document.getElementById('nsWin').value) || 0;
+      updates['NS_LOSS' + suffix] = parseInt(document.getElementById('nsLoss').value) || 0;
+      updates['GUARD_CTRL_WIN' + suffix] = parseInt(document.getElementById('guardCtrlWin').value) || 0;
+      updates['GUARD_CTRL_LOSS' + suffix] = parseInt(document.getElementById('guardCtrlLoss').value) || 0;
+      updates['ESC_WIN' + suffix] = parseInt(document.getElementById('escWin').value) || 0;
+      updates['ESC_LOSS' + suffix] = parseInt(document.getElementById('escLoss').value) || 0;
+      updates['SWP_WIN' + suffix] = parseInt(document.getElementById('swpWin').value) || 0;
+      updates['SWP_LOSS' + suffix] = parseInt(document.getElementById('swpLoss').value) || 0;
+      updates['SUB_WIN' + suffix] = parseInt(document.getElementById('subWin').value) || 0;
+      updates['SUB_LOSS' + suffix] = parseInt(document.getElementById('subLoss').value) || 0;
 
-  const readInt = (id) => parseInt(document.getElementById(id)?.value, 10) || 0;
-
-  const updates = {
-    ["TD_WIN" + suffix]: readInt("tdWin"),
-    ["TD_LOSS" + suffix]: readInt("tdLoss"),
-    ["PULL_WIN" + suffix]: readInt("pullWin"),
-    ["PULL_LOSS" + suffix]: readInt("pullLoss"),
-    ["PASS_WIN" + suffix]: readInt("passWin"),
-    ["PASS_LOSS" + suffix]: readInt("passLoss"),
-    ["MOUNT_WIN" + suffix]: readInt("mountWin"),
-    ["MOUNT_LOSS" + suffix]: readInt("mountLoss"),
-    ["SIDE_WIN" + suffix]: readInt("sideWin"),
-    ["SIDE_LOSS" + suffix]: readInt("sideLoss"),
-    ["NS_WIN" + suffix]: readInt("nsWin"),
-    ["NS_LOSS" + suffix]: readInt("nsLoss"),
-    ["GUARD_CTRL_WIN" + suffix]: readInt("guardCtrlWin"),
-    ["GUARD_CTRL_LOSS" + suffix]: readInt("guardCtrlLoss"),
-    ["ESC_WIN" + suffix]: readInt("escWin"),
-    ["ESC_LOSS" + suffix]: readInt("escLoss"),
-    ["SWP_WIN" + suffix]: readInt("swpWin"),
-    ["SWP_LOSS" + suffix]: readInt("swpLoss"),
-    ["SUB_WIN" + suffix]: readInt("subWin"),
-    ["SUB_LOSS" + suffix]: readInt("subLoss")
-  };
-
-  const { data: authData, error: authErr } = await window.supabaseClient.auth.getUser();
-  const userId = authData?.user?.id;
-  if (authErr || !userId) {
-    alert("⚠️ Session expirée, reconnectez-vous.");
-    return;
-  }
-
-  if (btn) btn.disabled = true;
-  try {
-    const { error } = await window.supabaseClient
-      .from("sparring_stats")
-      .upsert({
-        user_id: userId,
-        periode: periodeKey,
-        payload: updates,
-        updated_at: new Date().toISOString()
-      }, { onConflict: "user_id,periode" });
-
-    if (error) throw error;
-    localStorage.removeItem("ssjj_sparring_draft_" + periodeKey);
-    alert("✅ Statistiques Sparring enregistrées !");
-  } catch (err) {
-    alert("❌ Erreur d'enregistrement : " + (err?.message || err));
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
+      const ok = await envoyerMiseAJourSheets(updates, btn, "💾 Enregistrer mes statistiques Sparring");
+      if (ok) {
+        alert("✅ Statistiques Sparring enregistrées !");
+      }
+    }
 
     async function sauvegarderProfilSheets() {
       if (!loggedUserIsProf) return;
@@ -3384,15 +3219,13 @@ async function applySupabaseSession(session) {
     function basculerOnglet(nom) {
       if ((nom === 'analytics' || nom === 'compta') && !loggedUserIsProf) return;
 
-      ["sectionDashboard", "sectionPlanning", "sectionMonProfil", "sectionClassement", "sectionMur", "sectionCompta", "sectionAnalytics"].forEach(id => {
-        const sec = document.getElementById(id);
-        if (sec) sec.classList.add("hidden");
+      ["sectionDashboard", "sectionPlanning", "sectionMonProfil", "sectionClassement", "sectionCompta", "sectionAnalytics"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
       });
 
-      ["tabDash", "tabPlan", "tabProf", "tabClass", "tabMur", "tabCompta", "tabAnalytics"].forEach(id => {
+      ["tabDash", "tabPlan", "tabProf", "tabClass", "tabCompta", "tabAnalytics"].forEach(id => {
         const el = document.getElementById(id);
-        if (!el) return;
-        el.className = (id === "tabAnalytics" || id === "tabCompta")
+        if (el) el.className = (id === "tabAnalytics" || id === "tabCompta")
           ? `btnProfOnly ${loggedUserIsProf ? '' : 'hidden'} px-4 py-2 rounded-xl bg-carbone border border-gold/40 text-gold font-bold text-xs hover:bg-gold/10`
           : "px-4 py-2 rounded-xl bg-carbone border border-white/10 text-gray-300 font-bold text-xs hover:border-gold";
       });
@@ -3400,42 +3233,25 @@ async function applySupabaseSession(session) {
       const activeBtnClass = "px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs";
 
       if (nom === 'dashboard') {
-        document.getElementById("sectionDashboard")?.classList.remove("hidden");
-        const tab = document.getElementById("tabDash");
-        if (tab) tab.className = activeBtnClass;
+        document.getElementById("sectionDashboard").classList.remove("hidden");
+        document.getElementById("tabDash").className = activeBtnClass;
       } else if (nom === 'planning') {
-        document.getElementById("sectionPlanning")?.classList.remove("hidden");
-        const tab = document.getElementById("tabPlan");
-        if (tab) tab.className = activeBtnClass;
+        document.getElementById("sectionPlanning").classList.remove("hidden");
+        document.getElementById("tabPlan").className = activeBtnClass;
       } else if (nom === 'monprofil') {
-        document.getElementById("sectionMonProfil")?.classList.remove("hidden");
-        const tab = document.getElementById("tabProf");
-        if (tab) tab.className = activeBtnClass;
+        document.getElementById("sectionMonProfil").classList.remove("hidden");
+        document.getElementById("tabProf").className = activeBtnClass;
       } else if (nom === 'classement') {
-        document.getElementById("sectionClassement")?.classList.remove("hidden");
-        const tab = document.getElementById("tabClass");
-        if (tab) tab.className = activeBtnClass;
-      } else if (nom === 'mur') {
-        document.getElementById("sectionMur")?.classList.remove("hidden");
-        const tab = document.getElementById("tabMur");
-        if (tab) tab.className = activeBtnClass;
-        if (typeof loadWallPosts === "function" && window.supabaseClient) {
-          loadWallPosts(window.supabaseClient, loggedUserIsProf, window.currentAuthUserId || null);
-        }
+        document.getElementById("sectionClassement").classList.remove("hidden");
+        document.getElementById("tabClass").className = activeBtnClass;
       } else if (nom === 'compta') {
-        document.getElementById("sectionCompta")?.classList.remove("hidden");
-        const tab = document.getElementById("tabCompta");
-        if (tab) tab.className = activeBtnClass;
-        if (typeof actualiserTableauComptaEtApprovals === "function") {
-          actualiserTableauComptaEtApprovals();
-        }
+        document.getElementById("sectionCompta").classList.remove("hidden");
+        document.getElementById("tabCompta").className = activeBtnClass;
+        actualiserTableauComptaEtApprovals();
       } else if (nom === 'analytics') {
-        document.getElementById("sectionAnalytics")?.classList.remove("hidden");
-        const tab = document.getElementById("tabAnalytics");
-        if (tab) tab.className = activeBtnClass;
-        if (typeof actualiserGraphiquesAnalytics === "function") {
-          actualiserGraphiquesAnalytics();
-        }
+        document.getElementById("sectionAnalytics").classList.remove("hidden");
+        document.getElementById("tabAnalytics").className = activeBtnClass;
+        actualiserGraphiquesAnalytics();
       }
     }
 
@@ -3457,7 +3273,7 @@ async function applySupabaseSession(session) {
 
         const prenom = getVal(el, ['PRENOM', 'Prenom'], 'Élève');
         const nom = getVal(el, ['NOM', 'Nom'], '');
-        const ceinture = getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
+        const ceinture = getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
         const barrettes = parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
 
         tr.innerHTML = `
@@ -3499,7 +3315,7 @@ async function applySupabaseSession(session) {
     }
 
     function getNormalizedBelt(el) {
-      const b = String(getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche')).toLowerCase();
+      const b = String(getVal(el, ['CEINTURE_ACTuELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche')).toLowerCase();
       if (b.includes('noire')) return "Noire";
       if (b.includes('marron')) return "Marron";
       if (b.includes('violet')) return "Violette";
@@ -3685,110 +3501,6 @@ renderOrReplaceChart("chartCrossGenreCity", {
         document.getElementById("activeCardAvatar").src = e.target.result;
       };
       reader.readAsDataURL(file);
-    }
-
-    // --- MUR "OSS" (Supabase) ---
-    function getYouTubeEmbedUrl(url) {
-      if (!url) return null;
-      try {
-        const u = new URL(url.trim());
-        let id = "";
-        if (u.hostname.includes("youtu.be")) {
-          id = u.pathname.replace("/", "").split("/")[0];
-        } else if (u.hostname.includes("youtube.com")) {
-          id = u.searchParams.get("v") || u.pathname.split("/embed/")[1]?.split("/")[0] || "";
-        }
-        return /^[a-zA-Z0-9_-]{11}$/.test(id)
-          ? `https://www.youtube-nocookie.com/embed/${id}`
-          : null;
-      } catch {
-        return null;
-      }
-    }
-
-    async function loadWallPosts(supabaseClient, isCoach, currentUserId) {
-      const feed = document.getElementById("mur-oss-feed");
-      const form = document.getElementById("mur-oss-form");
-      if (!feed) return;
-
-      if (form) form.style.display = isCoach ? "block" : "none";
-
-      const { data: posts, error } = await supabaseClient
-        .from("wall_posts")
-        .select("id, message, youtube_url, image_paths, created_at, wall_post_oss(user_id)")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        feed.textContent = "Impossible de charger le Mur Oss.";
-        return;
-      }
-
-      feed.innerHTML = "";
-      for (const post of posts || []) {
-        const card = document.createElement("article");
-        card.className = "mur-post-card";
-
-        const textEl = document.createElement("p");
-        textEl.textContent = post.message || "";
-        card.appendChild(textEl);
-
-        const embedUrl = getYouTubeEmbedUrl(post.youtube_url);
-        if (embedUrl) {
-          const iframe = document.createElement("iframe");
-          iframe.src = embedUrl;
-          iframe.loading = "lazy";
-          iframe.allowFullscreen = true;
-          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-          iframe.style.width = "100%";
-          iframe.style.aspectRatio = "16 / 9";
-          iframe.style.border = "0";
-          iframe.style.borderRadius = "8px";
-          card.appendChild(iframe);
-        }
-
-        if (Array.isArray(post.image_paths) && post.image_paths.length > 0) {
-          const gallery = document.createElement("div");
-          gallery.className = "mur-images";
-          for (const path of post.image_paths) {
-            const { data: signed } = await supabaseClient.storage
-              .from("wall-media")
-              .createSignedUrl(path, 3600);
-            if (signed?.signedUrl) {
-              const img = document.createElement("img");
-              img.src = signed.signedUrl;
-              img.alt = "Photo du Mur Oss";
-              img.loading = "lazy";
-              img.style.maxWidth = "100%";
-              img.style.borderRadius = "8px";
-              gallery.appendChild(img);
-            }
-          }
-          card.appendChild(gallery);
-        }
-
-        const ossList = post.wall_post_oss || [];
-        const hasOss = ossList.some(r => r.user_id === currentUserId);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = `${hasOss ? "✓ Oss" : "Oss"} (${ossList.length})`;
-        btn.onclick = async () => {
-          if (hasOss) {
-            await supabaseClient
-              .from("wall_post_oss")
-              .delete()
-              .eq("post_id", post.id)
-              .eq("user_id", currentUserId);
-          } else {
-            await supabaseClient
-              .from("wall_post_oss")
-              .insert({ post_id: post.id, user_id: currentUserId });
-          }
-          loadWallPosts(supabaseClient, isCoach, currentUserId);
-        };
-        card.appendChild(btn);
-
-        feed.appendChild(card);
-      }
     }
   </script>
 
