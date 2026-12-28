@@ -1712,15 +1712,23 @@ function tenterConnexion(e) {
   }
 }
     
-      loggedUserEmail = email;
-      localStorage.setItem("ssjj_auth_email", email);
-      localStorage.setItem("ssjj_auth_pin", pin);
+      const authEmail = String(
+        (typeof currentUser !== "undefined" && currentUser?.email) ||
+        localStorage.getItem("ssjj_auth_email") ||
+        ""
+      ).trim().toLowerCase();
 
-      const isProfAccount = (email === PROF_MASTER_EMAIL) || matchingMembers.some(({ el }) =>
-        String(getVal(el, ['ROLE'], '')).toLowerCase().includes('prof') ||
-        String(getVal(el, ['NOM'], '')).toLowerCase().includes('huambachano')
+      loggedUserEmail = authEmail;
+      if (authEmail) {
+        localStorage.setItem("ssjj_auth_email", authEmail);
+      }
+      localStorage.removeItem("ssjj_auth_pin");
+
+      const isProfAccount = (authEmail === "mh@soulsystem.net") || matchingMembers.some(({ el }) =>
+        String(getVal(el, ["ROLE"], "")).toLowerCase().includes("prof") ||
+        String(getVal(el, ["NOM"], "")).toLowerCase().includes("huambachano")
       );
-
+    
       loggedUserIsProf = isProfAccount;
       familyMemberIndices = matchingMembers.map(m => m.idx);
 
