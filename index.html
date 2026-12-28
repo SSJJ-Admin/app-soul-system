@@ -46,8 +46,7 @@
           background_color: "#08090B",
           theme_color: "#D4AF37",
           icons: [{ src: squareDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const link = document.createElement('link');
         link.rel = 'manifest';
         link.href = URL.createObjectURL(blob);
@@ -56,17 +55,8 @@
       img.src = "./Icon.jpeg?v=7";
     })();
   </script>
-
-  };
-      img.src = "./Icon.jpeg?v=7";
-    })();
-  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = "https://TON-PROJET.supabase.co";
-    const SUPABASE_ANON_KEY = "TA_CLE_ANON_OU_PUBLISHABLE";
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
     async function chargerElevesSupabase() {
       const { data, error } = await supabaseClient
         .from("eleves")
@@ -74,7 +64,7 @@
         .order("sheet_row_index", { ascending: true });
 
       if (error) throw error;
-
+      
       return (data || []).map(row => {
         const raw = (row.raw_data && typeof row.raw_data === "object") ? row.raw_data : {};
         return {
