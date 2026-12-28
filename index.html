@@ -869,11 +869,32 @@
             </div>
 
             <div id="boxProfilMemberSwitch" class="hidden bg-carbone/70 p-3.5 rounded-xl border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-  <span class="text-gray-300 font-semibold">👤 Fiche affichée actuellement <span id="profilFicheRoleLabel">(Professeur)</span> :</span>
-  <select id="eleveSelectProfil" onchange="synchroniserSelecteurProfil(this.value)" class="bg-anthracite border border-gold/40 rounded-lg px-3 py-1.5 text-gold font-bold focus:outline-none">
-    <option value="">Chargement...</option>
-  </select>
-</div>
+              <span class="text-gray-300 font-semibold">👤 Fiche affichée actuellement <span id="profilFicheRoleLabel">(Professeur)</span> :</span>
+              <select id="eleveSelectProfil" onchange="synchroniserSelecteurProfil(this.value)" class="bg-anthracite border border-gold/40 rounded-lg px-3 py-1.5 text-gold font-bold focus:outline-none">
+                <option value="">Chargement...</option>
+              </select>
+            </div>
+          </div>
+
+          <section id="profConnexionsPanel" class="hidden card-luxe rounded-2xl p-5 border border-gold/30">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider gold-gradient-text mb-3">
+              Journal des connexions (Professeur)
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-gray-200">
+                <thead>
+                  <tr class="border-b border-white/10 text-gold uppercase">
+                    <th class="py-2 pr-4">Email</th>
+                    <th class="py-2 pr-4">Rôle</th>
+                    <th class="py-2">Date &amp; heure</th>
+                  </tr>
+                </thead>
+                <tbody id="profConnexionsBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
 
             <!-- GESTION DU GRADE & ACTIVATION COMPTE (HEAD COACH UNIQUEMENT) -->
             <div id="boxGradeEditCoach" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
