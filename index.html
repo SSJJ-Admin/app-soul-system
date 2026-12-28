@@ -3155,16 +3155,15 @@ async function deconnecterUtilisateur() {
     // =========================================================
     function changerEleve() {
       const select = document.getElementById("eleveSelect");
-      let idx = loggedUserIsProf ? parseInt(select?.value, 10) : currentEleveIndex;
+      let idx = loggedUserIsProf ? parseInt(select.value) : currentEleveIndex;
       if (isNaN(idx) || !listeEleves[idx]) idx = currentEleveIndex;
       if (!listeEleves[idx]) return;
 
       currentEleveIndex = idx;
-      const selectProfil = document.getElementById("eleveSelectProfil");
-      if (selectProfil) selectProfil.value = String(idx);
+      document.getElementById("eleveSelectProfil").value = String(idx);
       const el = listeEleves[idx];
 
-      if (typeof verifierSuspensionCompte === "function") verifierSuspensionCompte(el);
+      verifierSuspensionCompte(el);
 
       const prenom = getVal(el, ['PRENOM', 'Prenom'], 'Membre');
       const nom = getVal(el, ['NOM', 'Nom'], '');
@@ -3172,55 +3171,52 @@ async function deconnecterUtilisateur() {
       const ceintureRaw = String(getVal(el, ['CEINTURE_ACTUELLE', 'CEINTURE_ACTUELLE', 'CEINTURE'], 'Blanche'));
       const barrettes = Math.min(4, Math.max(0, parseInt(getVal(el, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0));
       const cours = parseInt(getVal(el, ['TOTAL_COURS', 'COURS'], 0)) || 0;
-      const role = String(getVal(el, ['ROLE', 'Role', 'STATUT'], 'Élève')).trim();
+      const role = getVal(el, ['ROLE', 'Role'], 'Élève');
 
-      if (document.getElementById("headerAccountName")) document.getElementById("headerAccountName").textContent = fullName;
-      if (document.getElementById("headerAccountEmail")) document.getElementById("headerAccountEmail").textContent = loggedUserEmail || getVal(el, ['EMAIL'], '');
+      document.getElementById("headerAccountName").textContent = fullName;
+      document.getElementById("headerAccountEmail").textContent = loggedUserEmail || getVal(el, ['EMAIL'], '');
 
-      if (document.getElementById("activeCardName")) document.getElementById("activeCardName").textContent = fullName;
-      if (document.getElementById("activeCardSub")) document.getElementById("activeCardSub").textContent = `${role} • ${barrettes} Barrette(s)`;
-      if (document.getElementById("activeCardBeltLabel")) {
-        document.getElementById("activeCardBeltLabel").textContent = ceintureRaw.toLowerCase().includes('ceinture') ? ceintureRaw : `Ceinture ${ceintureRaw}`;
-      }
-
+      document.getElementById("activeCardName").textContent = fullName;
+      document.getElementById("activeCardSub").textContent = `${role} • ${barrettes} Barrette(s)`;
+      document.getElementById("activeCardBeltLabel").textContent = ceintureRaw.toLowerCase().includes('ceinture') ? ceintureRaw : `Ceinture ${ceintureRaw}`;
+      
       const avatarUrl = formatAvatarUrl(getVal(el, ['PHOTO', 'AVATAR'], ''), fullName);
-      if (document.getElementById("headerAvatar")) document.getElementById("headerAvatar").src = avatarUrl;
-      if (document.getElementById("activeCardAvatar")) document.getElementById("activeCardAvatar").src = avatarUrl;
-      if (document.getElementById("profilePhotoDisplay")) document.getElementById("profilePhotoDisplay").src = avatarUrl;
+      document.getElementById("headerAvatar").src = avatarUrl;
+      document.getElementById("activeCardAvatar").src = avatarUrl;
+      document.getElementById("profilePhotoDisplay").src = avatarUrl;
 
-      if (typeof dessinerCeinture === "function") dessinerCeinture(ceintureRaw, barrettes);
-      if (typeof actualiserBoutonsBlocage === "function") actualiserBoutonsBlocage(el);
+      dessinerCeinture(ceintureRaw, barrettes);
+      actualiserBoutonsBlocage(el);
 
-      if (document.getElementById("activeCardCourses")) document.getElementById("activeCardCourses").textContent = cours;
-      if (document.getElementById("activeCardHours")) document.getElementById("activeCardHours").textContent = `${Math.round(cours * 1.5)} h`;
+      document.getElementById("activeCardCourses").textContent = cours;
+      document.getElementById("activeCardHours").textContent = `${Math.round(cours * 1.5)} h`;
       const cibleProchaineBarrette = (barrettes + 1) * 25;
       const pct = Math.min(100, Math.round((cours / cibleProchaineBarrette) * 100));
-      if (document.getElementById("activeCardProgressText")) document.getElementById("activeCardProgressText").textContent = `${cours} / ${cibleProchaineBarrette} cours`;
-      if (document.getElementById("activeCardProgressBar")) document.getElementById("activeCardProgressBar").style.width = `${pct}%`;
+      document.getElementById("activeCardProgressText").textContent = `${cours} / ${cibleProchaineBarrette} cours`;
+      document.getElementById("activeCardProgressBar").style.width = `${pct}%`;
 
-      if (document.getElementById("fieldPrenom")) document.getElementById("fieldPrenom").value = prenom;
-      if (document.getElementById("fieldNom")) document.getElementById("fieldNom").value = nom;
-      if (document.getElementById("fieldGenre")) document.getElementById("fieldGenre").value = getNormalizedGender(el) === 'Femmes' ? 'Femme' : 'Homme';
-      if (document.getElementById("fieldDateNaissance")) document.getElementById("fieldDateNaissance").value = getVal(el, ['DATE_NAISSANCE'], '');
-      if (document.getElementById("fieldEmail")) document.getElementById("fieldEmail").value = getVal(el, ['EMAIL', 'Email'], '');
-      if (document.getElementById("fieldTel")) document.getElementById("fieldTel").value = getVal(el, ['TELEPHONE', 'TEL'], '');
-      if (document.getElementById("fieldVille")) document.getElementById("fieldVille").value = getVal(el, ['VILLE'], '');
-      if (document.getElementById("fieldLicence")) document.getElementById("fieldLicence").value = getVal(el, ['LICENCE_CFJJB', 'LICENCE'], 'En cours');
-      if (document.getElementById("fieldAdresse")) document.getElementById("fieldAdresse").value = getVal(el, ['ADRESSE'], '');
-      if (document.getElementById("fieldUrgence")) document.getElementById("fieldUrgence").value = getVal(el, ['URGENCE'], '');
-      if (document.getElementById("fieldAllergies")) document.getElementById("fieldAllergies").value = getVal(el, ['ALLERGIES'], 'Aucunes');
-      if (document.getElementById("fieldClubPrecedent")) document.getElementById("fieldClubPrecedent").value = getVal(el, ['CLUB_PRECEDENT'], 'Aucun');
-      if (document.getElementById("fieldTotalCours")) document.getElementById("fieldTotalCours").value = cours;
+      document.getElementById("fieldPrenom").value = prenom;
+      document.getElementById("fieldNom").value = nom;
+      document.getElementById("fieldGenre").value = getNormalizedGender(el) === 'Femmes' ? 'Femme' : 'Homme';
+      document.getElementById("fieldDateNaissance").value = getVal(el, ['DATE_NAISSANCE'], '');
+      document.getElementById("fieldEmail").value = getVal(el, ['EMAIL', 'Email'], '');
+      document.getElementById("fieldTel").value = getVal(el, ['TELEPHONE', 'TEL'], '');
+      document.getElementById("fieldVille").value = getVal(el, ['VILLE'], '');
+      document.getElementById("fieldLicence").value = getVal(el, ['LICENCE_CFJJB', 'LICENCE'], 'En cours');
+      document.getElementById("fieldAdresse").value = getVal(el, ['ADRESSE'], '');
+      document.getElementById("fieldUrgence").value = getVal(el, ['URGENCE'], '');
+      document.getElementById("fieldAllergies").value = getVal(el, ['ALLERGIES'], 'Aucunes');
+      document.getElementById("fieldClubPrecedent").value = getVal(el, ['CLUB_PRECEDENT'], 'Aucun');
+      document.getElementById("fieldTotalCours").value = cours;
 
       const selectBelt = document.getElementById("selectCeintureProf");
-      if (selectBelt) {
-        for (let opt of selectBelt.options) {
-          if (ceintureRaw.toLowerCase().includes(opt.value.toLowerCase())) {
-            selectBelt.value = opt.value;
-            break;
-          }
+      for (let opt of selectBelt.options) {
+        if (ceintureRaw.toLowerCase().includes(opt.value.toLowerCase())) {
+          selectBelt.value = opt.value;
+          break;
         }
-      }
+      }    
+    }
 
       const estFicheProf = /prof/i.test(role);
       document.querySelectorAll("#profilFicheRoleLabel").forEach(lbl => {
