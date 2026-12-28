@@ -2349,7 +2349,7 @@ async function applySupabaseSession(session) {
     // FAMILLE & ENFANTS + SYNC SELECTS COACH
     // =========================================================
     function synchroniserSelectsCoach() {
-      if (!loggedUserIsProf || !Array.isArray(listeEleves)) return;
+      if (!loggedUserIsProf || !Array.isArray(listeEleves) || listeEleves.length === 0) return;
 
       ["eleveSelect", "eleveSelectProfil"].forEach((id) => {
         const sel = document.getElementById(id);
@@ -2357,22 +2357,28 @@ async function applySupabaseSession(session) {
 
         const prev = sel.value;
         sel.innerHTML = "";
+
         listeEleves.forEach((el, idx) => {
           const opt = document.createElement("option");
           opt.value = String(idx);
-          const prenom = getVal(el, ["PRENOM"], "");
-          const nom = getVal(el, ["NOM"], "");
+          const prenom = getVal(el, ["PRENOM", "Prenom", "prenom"], "");
+          const nom = getVal(el, ["NOM", "Nom", "nom"], "");
           opt.textContent = `${prenom} ${nom}`.trim() || `Élève ${idx + 1}`;
           sel.appendChild(opt);
         });
 
         if (prev && sel.querySelector(`option[value="${prev}"]`)) {
           sel.value = prev;
-        } else if (typeof currentEleveIndex === "number" && listeEleves[currentEleveIndex]) {
-          sel.value = String(currentEleveIndex);
+        } else {
+          sel.value = "0";
         }
       });
+
+      if (typeof currentEleveIndex !== "number" || !listeEleves[currentEleveIndex]) {
+        currentEleveIndex = 0;
+      }
     }
+    window.synchroniserSelectsCoach = synchroniserSelectsCoach;
 
     function reconstruireEspaceFamille() {
       const headerSwitcher = document.getElementById("headerFamilySwitcher");
