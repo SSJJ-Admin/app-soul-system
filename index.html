@@ -1694,6 +1694,18 @@
       supabaseClient.auth.getSession().then(({ data: sessionData }) => apresConnexionSupabase(sessionData.session));
     }
   } else {
+    if (typeof defaultIdx !== "undefined") {
+      currentEleveIndex = defaultIdx;
+      const sel = document.getElementById("eleveSelect");
+      const selProfil = document.getElementById("eleveSelectProfil");
+      if (sel) sel.value = String(defaultIdx);
+      if (selProfil) selProfil.value = String(defaultIdx);
+    }
+
+    document.getElementById("authGateScreen")?.classList.add("hidden");
+    document.getElementById("authenticatedShell")?.classList.remove("hidden");
+
+    if (typeof appliquerDroitsSession === "function") appliquerDroitsSession();
     reconstruireEspaceFamille();
     changerEleve();
     actualiserAlerteBarrettes();
