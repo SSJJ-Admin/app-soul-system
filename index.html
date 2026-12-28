@@ -181,36 +181,38 @@
 
 <body class="min-h-screen flex flex-col justify-between p-4 md:p-8">
 
+  <script>
   const SUPABASE_URL = "https://odrxvwzbtiokvxsjdynl.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kcnh2d3pidGlva3Z4c2pkeW5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NTQxMjIsImV4cCI6MjExNDAzMDEyMn0.TvBvNysdjkjMiBLWXAn2UXW5z8iy8Qek2pMWiFjCyGY";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kcnh2d3pidGlva3Z4c2pkeW5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NTQxMjIsImV4cCI6MjExNDAzMDEyMn0.TvBvNysdjkjMiBLWXAn2UXW5z8iy8Qek2pMWiFjCyGY";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-async function chargerElevesSupabase() {
-  const { data, error } = await supabaseClient
-    .from("eleves")
-    .select("*")
-    .order("sheet_row_index", { ascending: true });
+  async function chargerElevesSupabase() {
+    const { data, error } = await supabaseClient
+      .from("eleves")
+      .select("*")
+      .order("sheet_row_index", { ascending: true });
 
-  if (error) throw error;
+    if (error) throw error;
 
-  return (data || []).map(row => {
-    const raw = (row.raw_data && typeof row.raw_data === "object") ? row.raw_data : {};
-    return {
-      ...raw,
-      _rowIndex: row.sheet_row_index,
-      ID_ELEVE: row.id_eleve || raw.ID_ELEVE || "",
-      EMAIL: row.email || raw.EMAIL || "",
-      PRENOM: row.prenom || raw.PRENOM || "",
-      NOM: row.nom || raw.NOM || "",
-      ROLE: row.role || raw.ROLE || "Élève",
-      CEINTURE_ACTUELLE: row.ceinture_actuelle || raw.CEINTURE_ACTUELLE || "Ceinture Blanche",
-      BARRETTES: row.barrettes ?? raw.BARRETTES ?? 0,
-      BLOQUE_COURS: row.bloque_cours ? "OUI" : (raw.BLOQUE_COURS || "NON"),
-      BLOQUE_ACCES: row.bloque_acces ? "OUI" : (raw.BLOQUE_ACCES || "NON"),
-      BLOQUE_COMPTE: row.bloque_compte ? "OUI" : (raw.BLOQUE_COMPTE || "NON")
-    };
-  });
-}
+    return (data || []).map(row => {
+      const raw = (row.raw_data && typeof row.raw_data === "object") ? row.raw_data : {};
+      return {
+        ...raw,
+        _rowIndex: row.sheet_row_index,
+        ID_ELEVE: row.id_eleve || raw.ID_ELEVE || "",
+        EMAIL: row.email || raw.EMAIL || "",
+        PRENOM: row.prenom || raw.PRENOM || "",
+        NOM: row.nom || raw.NOM || "",
+        ROLE: row.role || raw.ROLE || "Élève",
+        CEINTURE_ACTUELLE: row.ceinture_actuelle || raw.CEINTURE_ACTUELLE || "Ceinture Blanche",
+        BARRETTES: row.barrettes ?? raw.BARRETTES ?? 0,
+        BLOQUE_COURS: row.bloque_cours ? "OUI" : (raw.BLOQUE_COURS || "NON"),
+        BLOQUE_ACCES: row.bloque_acces ? "OUI" : (raw.BLOQUE_ACCES || "NON"),
+        BLOQUE_COMPTE: row.bloque_compte ? "OUI" : (raw.BLOQUE_COMPTE || "NON")
+      };
+    });
+  }
+</script>
   
   <!-- ========================================================= -->
   <!-- ÉCRAN DE CONNEXION SÉCURISÉ (EMAIL + CODE PIN À 4 CHIFFRES) -->
