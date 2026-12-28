@@ -1643,21 +1643,20 @@
 
     function traiterSheetsData(data) {
       const badge = document.getElementById("syncStatusBadge");
-      const authBanner = document.getElementById("authStatusBanner");
       const rawList = Array.isArray(data) ? data : (data && data.eleves ? data.eleves : []);
-      
+
       if (rawList.length > 0) {
         listeEleves = rawList.filter(e => getVal(e, ['NOM', 'PRENOM', 'Nom', 'Prenom']) !== "");
-        badge.textContent = `🟢 Connecté (${listeEleves.length} membres)`;
-        document.getElementById("totalElevesCount").textContent = `${listeEleves.length} inscrits`;
-
-        authBanner.textContent = "🟢 Base adhérents synchronisée — Entrez votre email et votre PIN";
-        authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
+        if (badge) badge.textContent = `🟢 Connecté (${listeEleves.length} membres)`;
+        const totalEl = document.getElementById("totalElevesCount");
+        if (totalEl) totalEl.textContent = `${listeEleves.length} inscrits`;
 
         const selectDash = document.getElementById("eleveSelect");
         const selectProf = document.getElementById("eleveSelectProfil");
-        selectDash.innerHTML = "";
-        selectProf.innerHTML = "";
+        if (selectDash) selectDash.innerHTML = "";
+        if (selectProf) selectProf.innerHTML = "";
+      }
+    }
 
         listeEleves.forEach((eleve, index) => {
           const prenom = getVal(eleve, ['PRENOM', 'Prenom'], '');
