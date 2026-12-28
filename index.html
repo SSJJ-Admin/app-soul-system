@@ -2347,12 +2347,18 @@ async function deconnecterUtilisateur() {
     }
 
     function selectionnerMembreDepuisFamille(idx) {
-      const parsed = parseInt(idx);
+      const parsed = parseInt(idx, 10);
       if (!familyMemberIndices.includes(parsed)) return;
       currentEleveIndex = parsed;
-      document.getElementById("eleveSelect").value = String(parsed);
+      const sel = document.getElementById("eleveSelect");
+      const selProfil = document.getElementById("eleveSelectProfil");
+      if (sel) sel.value = String(parsed);
+      if (selProfil) selProfil.value = String(parsed);
       reconstruireEspaceFamille();
       changerEleve();
+      if (typeof mettreAJourBadgeFicheAffichée === "function") {
+        mettreAJourBadgeFicheAffichée();
+      }
     }
 
     function ouvrirModalAjoutEnfant() {
