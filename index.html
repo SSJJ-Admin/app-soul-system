@@ -3150,7 +3150,7 @@ async function deconnecterUtilisateur() {
       }
     }
 
-// =========================================================
+    // =========================================================
     // AFFICHAGE FICHE MEMBRE ACTIF
     // =========================================================
     function changerEleve() {
@@ -3215,10 +3215,7 @@ async function deconnecterUtilisateur() {
           selectBelt.value = opt.value;
           break;
         }
-      }    
-    }
-
-      const estFicheProf = /prof/i.test(role);
+      }      const estFicheProf = /prof/i.test(role);
       document.querySelectorAll("#profilFicheRoleLabel").forEach(lbl => {
         lbl.textContent = estFicheProf ? "(Professeur)" : "(Élève)";
       });
