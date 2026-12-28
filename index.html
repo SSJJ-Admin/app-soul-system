@@ -1709,29 +1709,6 @@
       }
     }
 
-      const storedPins = matchingMembers
-        .map(({ el }) => String(getVal(el, ['CODE_PIN'], '')).trim())
-        .filter(Boolean);
-
-      if (storedPins.length === 0) {
-        if (!silencieux) {
-          alert("🔑 Aucun code PIN n'est encore activé pour cette adresse email.\nVeuillez créer votre code PIN à 4 chiffres.");
-          basculerModeAuth('setupPin');
-          document.getElementById("setupEmailInput").value = email;
-        }
-        return;
-      }
-
-      if (!storedPins.includes(pin)) {
-        if (!silencieux) {
-          alert("🚫 Code PIN incorrect.");
-        } else {
-          localStorage.removeItem("ssjj_auth_email");
-          localStorage.removeItem("ssjj_auth_pin");
-        }
-        return;
-      }
-
       loggedUserEmail = email;
       localStorage.setItem("ssjj_auth_email", email);
       localStorage.setItem("ssjj_auth_pin", pin);
