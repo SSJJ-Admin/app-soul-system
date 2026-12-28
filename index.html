@@ -1706,35 +1706,6 @@ if (typeof changerEleve === "function") changerEleve();
         }
       });
 
-      if (window.supabaseClient?.auth) {
-        window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
-          const session = sessionData?.session || null;
-          if (session?.user) {
-            const isCoach = Boolean(loggedUserIsProf);
-            if (!isCoach && typeof synchroniserProfilFamilleDepuisEmail === "function") {
-              synchroniserProfilFamilleDepuisEmail(session.user.email, false);
-            }
-            reconstruireEspaceFamille();
-            if (isCoach && typeof synchroniserSelectsCoach === "function") {
-              synchroniserSelectsCoach();
-            }
-            changerEleve();
-            actualiserAlerteBarrettes();
-            verifierAnniversairesDuJour();
-            actualiserTableauComptaEtApprovals();
-            actualiserGraphiquesAnalytics();
-          }
-          afficherSessionsPlanning();
-        });
-      } else {
-        afficherSessionsPlanning();
-      }
-    }
-  } finally {
-    window.__sheetsLoading = false;
-  }
-}
-
 const COACH_EMAILS = window.COACH_EMAILS || ["mh@soulsystem.net"];
 window.COACH_EMAILS = COACH_EMAILS;
 
@@ -2364,33 +2335,34 @@ async function applySupabaseSession(session) {
     // FAMILLE & ENFANTS + SYNC SELECTS COACH
     // =========================================================
     function synchroniserSelectsCoach() {
-  if (!Array.isArray(listeEleves) || listeEleves.length === 0) return;
+      if (!Array.isArray(listeEleves) || listeEleves.length === 0) return;
 
-  ["eleveSelect", "eleveSelectProfil"].forEach((id) => {
-    const sel = document.getElementById(id);
-    if (!sel) return;
+      ["eleveSelect", "eleveSelectProfil"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
 
-    const prev = sel.value;
-    sel.innerHTML = "";
+        const prev = sel.value;
+        sel.innerHTML = "";
 
-    listeEleves.forEach((el, idx) => {
-      const opt = document.createElement("option");
-      opt.value = String(idx);
-      const prenom = getVal(el, ["PRENOM", "Prenom", "prenom"], "");
-      const nom = getVal(el, ["NOM", "Nom", "nom"], "");
-      const ceinture = getVal(el, ["CEINTURE_ACTUELLE", "CEINTURE"], "");
-      const label = `${prenom} ${nom}`.trim();
-      opt.textContent = label ? (ceinture ? `${label} — ${ceinture}` : label) : `Élève ${idx + 1}`;
-      sel.appendChild(opt);
-    });
+        listeEleves.forEach((el, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          const prenom = getVal(el, ["PRENOM", "Prenom", "prenom"], "");
+          const nom = getVal(el, ["NOM", "Nom", "nom"], "");
+          const ceinture = getVal(el, ["CEINTURE_ACTUELLE", "CEINTURE_ACTuELLE", "CEINTURE"], "");
+          const label = `${prenom} ${nom}`.trim();
+          opt.textContent = label ? (ceinture ? `${label} — ${ceinture}` : label) : `Élève ${idx + 1}`;
+          sel.appendChild(opt);
+        });
 
-    if (prev && sel.querySelector(`option[value="${prev}"]`)) {
-      sel.value = prev;
-    } else {
-      sel.value = "0";
+        if (prev && sel.querySelector(`option[value="${prev}"]`)) {
+          sel.value = prev;
+        } else {
+          sel.value = "0";
+        }
+      });
     }
-  });
-}
+    window.synchroniserSelectsCoach = synchroniserSelectsCoach;
 
     function reconstruireEspaceFamille() {
       const headerSwitcher = document.getElementById("headerFamilySwitcher");
