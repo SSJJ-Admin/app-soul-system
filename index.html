@@ -93,6 +93,77 @@
         };
       });
     }
+
+    function basculerModeAuth(mode) {
+      document.getElementById("loginForm")?.classList.toggle("hidden", mode !== "login");
+      document.getElementById("signupForm")?.classList.toggle("hidden", mode !== "signup");
+      document.getElementById("resetPassForm")?.classList.toggle("hidden", mode !== "reset");
+    }
+
+    function setAuthBanner(msg, ok = false) {
+      const el = document.getElementById("authStatusBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = ok
+        ? "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+        : "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30";
+    }
+
+    async function apresConnexionSupabase(session) {
+      if (!session) {
+        setAuthBanner("Connectez-vous avec votre email et mot de passe.");
+        return;
+      }
+      document.getElementById("authGateScreen")?.classList.add("hidden");
+      const eleves = await chargerElevesSupabase();
+      if (typeof initialiserAppAvecEleves === "function") {
+        initialiserAppAvecEleves(eleves, session.user);
+      }
+    }
+
+    async function tenterConnexionSupabase(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("loginPasswordInput").value;
+      setAuthBanner("Connexion en cours...");
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return setAuthBanner("❌ " + error.message);
+      await apresConnexionSupabase(data.session);
+    }
+
+    async function activerCompteSupabase(e) {
+      e.preventDefault();
+      const email = document.getElementById("signupEmailInput").value.trim().toLowerCase();
+      const p1 = document.getElementById("signupPass1").value;
+      const p2 = document.getElementById("signupPass2").value;
+      if (p1 !== p2) return setAuthBanner("❌ Les mots de passe ne correspondent pas.");
+
+      setAuthBanner("Création du compte...");
+      const { data, error } = await supabaseClient.auth.signUp({ email, password: p1 });
+      if (error) return setAuthBanner("❌ " + error.message);
+
+      if (data.session) {
+        await apresConnexionSupabase(data.session);
+      } else {
+        setAuthBanner("✅ Compte créé : vérifie ta boîte mail pour confirmer.", true);
+        basculerModeAuth("login");
+      }
+    }
+
+    async function envoyerResetSupabase(e) {
+      e.preventDefault();
+      const email = document.getElementById("resetEmailInput").value.trim().toLowerCase();
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) return setAuthBanner("❌ " + error.message);
+      setAuthBanner("✅ Lien envoyé si l'email existe.", true);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      supabaseClient.auth.getSession().then(({ data }) => apresConnexionSupabase(data.session));
+    });
   </script>
 </head>
   
@@ -185,37 +256,9 @@
   const SUPABASE_URL = "https://odrxvwzbtiokvxsjdynl.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kcnh2d3pidGlva3Z4c2pkeW5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NTQxMjIsImV4cCI6MjExNDAzMDEyMn0.TvBvNysdjkjMiBLWXAn2UXW5z8iy8Qek2pMWiFjCyGY";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-  async function chargerElevesSupabase() {
-    const { data, error } = await supabaseClient
-      .from("eleves")
-      .select("*")
-      .order("sheet_row_index", { ascending: true });
-
-    if (error) throw error;
-
-    return (data || []).map(row => {
-      const raw = (row.raw_data && typeof row.raw_data === "object") ? row.raw_data : {};
-      return {
-        ...raw,
-        _rowIndex: row.sheet_row_index,
-        ID_ELEVE: row.id_eleve || raw.ID_ELEVE || "",
-        EMAIL: row.email || raw.EMAIL || "",
-        PRENOM: row.prenom || raw.PRENOM || "",
-        NOM: row.nom || raw.NOM || "",
-        ROLE: row.role || raw.ROLE || "Élève",
-        CEINTURE_ACTUELLE: row.ceinture_actuelle || raw.CEINTURE_ACTUELLE || "Ceinture Blanche",
-        BARRETTES: row.barrettes ?? raw.BARRETTES ?? 0,
-        BLOQUE_COURS: row.bloque_cours ? "OUI" : (raw.BLOQUE_COURS || "NON"),
-        BLOQUE_ACCES: row.bloque_acces ? "OUI" : (raw.BLOQUE_ACCES || "NON"),
-        BLOQUE_COMPTE: row.bloque_compte ? "OUI" : (raw.BLOQUE_COMPTE || "NON")
-      };
-    });
-  }
-</script>
   
   <!-- ========================================================= -->
-  <!-- ÉCRAN DE CONNEXION SÉCURISÉ (EMAIL + CODE PIN À 4 CHIFFRES) -->
+  <!-- ÉCRAN DE CONNEXION SÉCURISÉ (SUPABASE AUTH : EMAIL + MDP) -->
   <!-- ========================================================= -->
   <div id="authGateScreen" class="min-h-[82vh] flex items-center justify-center p-2">
     <div class="card-luxe w-full max-w-md rounded-3xl p-7 md:p-9 space-y-6 border border-gold/40 shadow-2xl">
@@ -228,56 +271,81 @@
       </div>
 
       <div id="authStatusBanner" class="text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30">
-        ⏳ Synchronisation de la base des adhérents...
+        ⏳ Connexion au service d'authentification...
       </div>
 
       <!-- FORMULAIRE 1 : CONNEXION -->
-      <form id="loginForm" onsubmit="tenterConnexion(event)" class="space-y-4">
+      <form id="loginForm" onsubmit="tenterConnexionSupabase(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Adresse Email enregistrée au club</label>
-          <input type="email" id="loginEmailInput" required placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
+          <input type="email" id="loginEmailInput" required autocomplete="email" placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Code PIN Personnel (4 chiffres)</label>
-          <input type="password" id="loginPinInput" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-center text-xl tracking-[0.6em] text-gold font-extrabold focus:outline-none focus:border-gold">
+          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Mot de passe</label>
+          <input type="password" id="loginPasswordInput" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
         </div>
 
         <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-xl bg-gold text-black font-extrabold text-xs uppercase tracking-wider hover:bg-gold-light transition shadow-lg">
           🔐 Se Connecter à mon Espace
         </button>
 
-        <div class="text-center pt-1">
-          <button type="button" onclick="basculerModeAuth('setupPin')" class="text-xs text-gold hover:underline font-semibold">
-            Première connexion ou PIN oublié ? Définir mon Code PIN →
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <button type="button" onclick="basculerModeAuth('signup')" class="text-gold hover:underline font-semibold">
+            Activer mon compte →
+          </button>
+          <button type="button" onclick="basculerModeAuth('reset')" class="text-gray-400 hover:text-white font-semibold">
+            Mot de passe oublié ?
           </button>
         </div>
       </form>
 
-      <!-- FORMULAIRE 2 : CRÉATION / RÉINITIALISATION CODE PIN -->
-      <form id="setupPinForm" onsubmit="enregistrerNouveauPin(event)" class="hidden space-y-4">
+      <!-- FORMULAIRE 2 : CRÉATION DE COMPTE / ACTIVATION -->
+      <form id="signupForm" onsubmit="activerCompteSupabase(event)" class="hidden space-y-4">
         <div class="bg-carbone/80 p-3 rounded-xl border border-white/10 text-[11px] text-gray-300">
-          Renseignez l'adresse email enregistrée lors de votre inscription au club afin d'activer votre code PIN à 4 chiffres.
+          Utilisez l'email enregistré au club pour créer votre mot de passe (6 caractères minimum).
         </div>
 
         <div>
           <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Email Adhérent / Parent</label>
-          <input type="email" id="setupEmailInput" required placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
+          <input type="email" id="signupEmailInput" required autocomplete="email" placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-gray-300 uppercase mb-1">Nouveau PIN (4 chiffres)</label>
-            <input type="password" id="setupPin1" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.4em] text-gold font-extrabold">
+            <label class="block text-[11px] font-bold text-gray-300 uppercase mb-1">Mot de passe</label>
+            <input type="password" id="signupPass1" required minlength="6" autocomplete="new-password" placeholder="••••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-3 py-2.5 text-sm text-white font-semibold">
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-gray-300 uppercase mb-1">Confirmer le PIN</label>
-            <input type="password" id="setupPin2" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.4em] text-gold font-extrabold">
+            <label class="block text-[11px] font-bold text-gray-300 uppercase mb-1">Confirmer</label>
+            <input type="password" id="signupPass2" required minlength="6" autocomplete="new-password" placeholder="••••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-3 py-2.5 text-sm text-white font-semibold">
           </div>
         </div>
 
-        <button type="submit" id="btnSetupPinSubmit" class="w-full py-3.5 rounded-xl bg-emerald-500 text-black font-extrabold text-xs uppercase tracking-wider hover:bg-emerald-400 transition shadow-lg">
-          ✅ Activer mon Code PIN & Entrer
+        <button type="submit" id="btnSignupSubmit" class="w-full py-3.5 rounded-xl bg-emerald-500 text-black font-extrabold text-xs uppercase tracking-wider hover:bg-emerald-400 transition shadow-lg">
+          ✅ Créer mon Compte & Entrer
+        </button>
+
+        <div class="text-center pt-1">
+          <button type="button" onclick="basculerModeAuth('login')" class="text-xs text-gray-400 hover:text-white font-semibold">
+            ← Retour à la connexion
+          </button>
+        </div>
+      </form>
+
+      <!-- FORMULAIRE 3 : RÉINITIALISATION MOT DE PASSE -->
+      <form id="resetPassForm" onsubmit="envoyerResetSupabase(event)" class="hidden space-y-4">
+        <div class="bg-carbone/80 p-3 rounded-xl border border-white/10 text-[11px] text-gray-300">
+          Recevez un lien de réinitialisation par email.
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Email du compte</label>
+          <input type="email" id="resetEmailInput" required autocomplete="email" placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
+        </div>
+
+        <button type="submit" id="btnResetSubmit" class="w-full py-3.5 rounded-xl bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider hover:bg-amber-300 transition shadow-lg">
+          ✉️ Envoyer le lien
         </button>
 
         <div class="text-center pt-1">
