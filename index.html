@@ -1704,51 +1704,6 @@
 
   afficherSessionsPlanning();
 }
-
-function tenterConnexion(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  if (typeof tenterConnexionSupabase === "function") {
-    return tenterConnexionSupabase(e);
-  }
-}
-    
-      const authEmail = String(
-        (typeof currentUser !== "undefined" && currentUser?.email) ||
-        localStorage.getItem("ssjj_auth_email") ||
-        ""
-      ).trim().toLowerCase();
-
-      loggedUserEmail = authEmail;
-      if (authEmail) {
-        localStorage.setItem("ssjj_auth_email", authEmail);
-      }
-      localStorage.removeItem("ssjj_auth_pin");
-
-      const sourceEleves =
-        (typeof eleves !== "undefined" && Array.isArray(eleves) && eleves) ||
-        (Array.isArray(window.eleves) && window.eleves) ||
-        [];
-
-      const matchingMembers = sourceEleves
-        .map((el, idx) => ({ el, idx }))
-        .filter(({ el }) => String(getVal(el, ["EMAIL"], "")).trim().toLowerCase() === authEmail);
-
-      const isProfAccount = (authEmail === "mh@soulsystem.net") || matchingMembers.some(({ el }) =>
-        String(getVal(el, ["ROLE"], "")).toLowerCase().includes("prof") ||
-        String(getVal(el, ["NOM"], "")).toLowerCase().includes("huambachano")
-      );
-
-      loggedUserIsProf = isProfAccount;
-      familyMemberIndices = matchingMembers.map(m => m.idx);
-
-      let defaultIdx = familyMemberIndices.length > 0 ? familyMemberIndices[0] : 0;
-      if (!isProfAccount && familyMemberIndices.length > 1) {
-        const parentEntry = matchingMembers.find(({ el }) => {
-          const age = typeof calculerAge === "function" ? calculerAge(getVal(el, ["DATE_NAISSANCE"], "")) : null;
-          return age === null || age >= 18;
-        });
-        if (parentEntry) defaultIdx = parentEntry.idx;
-      }
     
       currentEleveIndex = defaultIdx;
       document.getElementById("eleveSelect").value = String(defaultIdx);
