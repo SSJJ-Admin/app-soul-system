@@ -1673,20 +1673,19 @@
           opt1.textContent = labelOpt;
           selectDash.appendChild(opt1);
 
-          const opt2 = document.createElement("option");
-          opt2.value = index;
-          opt2.textContent = labelOpt;
-          selectProf.appendChild(opt2);
-        });
+         const opt2 = document.createElement("option");
+        opt2.value = index;
+        opt2.textContent = labelOpt;
+        selectProf.appendChild(opt2);
+      });
 
-        actualiserCarteCoachPourEleves();
-        genererClassement();
-      }
+      actualiserCarteCoachPourEleves();
+      genererClassement();
 
       listeSessions = (data && Array.isArray(data.sessions)) ? data.sessions : [];
       listeEcrituresCompta = (data && Array.isArray(data.ecritures)) ? data.ecritures : [];
       driveFilesPending = (data && Array.isArray(data.driveFilesPending)) ? data.driveFilesPending : [];
-
+    
       if (!loggedUserEmail) {
         const savedEmail = localStorage.getItem("ssjj_auth_email");
         const savedPin = localStorage.getItem("ssjj_auth_pin");
