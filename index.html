@@ -104,9 +104,31 @@
         : "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30";
     }
 
+    function getIdentiteMembreParEmail(email) {
+      const target = String(email || "").trim().toLowerCase();
+      const list = Array.isArray(window.listeEleves)
+        ? window.listeEleves
+        : (typeof listeEleves !== "undefined" ? listeEleves : []);
+
+      const found = list.find(
+        el => String(el?.EMAIL || el?.email || "").trim().toLowerCase() === target
+      );
+
+      if (!found) return { nomComplet: "Membre inconnu", role: "Élève" };
+
+      const prenom = String(found.PRENOM || found.prenom || "").trim();
+      const nom = String(found.NOM || found.nom || "").trim();
+      const nomComplet = `${prenom} ${nom}`.trim() || "Membre";
+      const roleBrut = String(found.ROLE || found.role || "").trim();
+      const role = /prof/i.test(roleBrut) ? "Professeur" : "Élève";
+
+      return { nomComplet, role };
+    }
+
     async function enregistrerEtChargerConnexions(session, isProf) {
       if (!session?.user?.email) return;
       const email = session.user.email.trim().toLowerCase();
+      const identite = getIdentiteMembreParEmail(email);
 
       await supabaseClient.from("connexions_log").insert({
         user_id: session.user.id,
@@ -129,20 +151,31 @@
         .from("connexions_log")
         .select("email, role, connected_at")
         .order("connected_at", { ascending: false })
-        .limit(50);
+        .limit(100);
 
-      tbody.innerHTML = (data || []).map(row => {
+      const connexionsEleves = (data || []).filter(row => {
+        const rowEmail = String(row.email || "").trim().toLowerCase();
+        if (!rowEmail || rowEmail === email) return false;
+        const info = getIdentiteMembreParEmail(rowEmail);
+        return info.role !== "Professeur" && !/prof/i.test(String(row.role || ""));
+      });
+
+      tbody.innerHTML = connexionsEleves.map(row => {
+        const info = getIdentiteMembreParEmail(row.email);
         const dt = new Date(row.connected_at).toLocaleString("fr-FR", {
           dateStyle: "short",
           timeStyle: "medium"
         });
-        return `<tr><td class="py-2 pr-4">${row.email}</td><td class="py-2 pr-4">${row.role}</td><td class="py-2">${dt}</td></tr>`;
+        return `<tr><td class="py-2 pr-4">${info.nomComplet}</td><td class="py-2 pr-4">${info.role}</td><td class="py-2">${dt}</td></tr>`;
       }).join("");
     }
 
     function synchroniserSelecteurProfil(idx) {
       const parsed = Number(idx);
-      if (!Array.isArray(listeEleves) || !listeEleves[parsed]) return;
+      const list = Array.isArray(window.listeEleves)
+        ? window.listeEleves
+        : (typeof listeEleves !== "undefined" ? listeEleves : null);
+      if (!list || !list[parsed]) return;
 
       currentEleveIndex = parsed;
 
@@ -151,12 +184,12 @@
       if (selMain) selMain.value = String(parsed);
       if (selProfil) selProfil.value = String(parsed);
 
-      const el = listeEleves[parsed];
-      const role = String(el?.ROLE || el?.role || "").trim();
+      if (typeof changerEleve === "function") changerEleve();
+
+      const el = list[parsed];
+      const role = String(el?.ROLE || el?.role || el?.STATUT || "").trim();
       const lbl = document.getElementById("profilFicheRoleLabel");
       if (lbl) lbl.textContent = /prof/i.test(role) ? "(Professeur)" : "(Élève)";
-
-      if (typeof changerEleve === "function") changerEleve();
     }
     
     function majLabelFicheRole() {
@@ -943,13 +976,13 @@
 
           <section id="profConnexionsPanel" class="hidden card-luxe rounded-2xl p-5 border border-gold/30">
             <h3 class="text-sm font-extrabold uppercase tracking-wider gold-gradient-text mb-3">
-              Journal des connexions (Professeur)
+              Connexions des élèves (Professeur)
             </h3>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs text-gray-200">
                 <thead>
                   <tr class="border-b border-white/10 text-gold uppercase">
-                    <th class="py-2 pr-4">Email</th>
+                    <th class="py-2 pr-4">Membre</th>
                     <th class="py-2 pr-4">Rôle</th>
                     <th class="py-2">Date &amp; heure</th>
                   </tr>
