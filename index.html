@@ -1685,8 +1685,8 @@
       listeSessions = (data && Array.isArray(data.sessions)) ? data.sessions : [];
       listeEcrituresCompta = (data && Array.isArray(data.ecritures)) ? data.ecritures : [];
       driveFilesPending = (data && Array.isArray(data.driveFilesPending)) ? data.driveFilesPending : [];
-    
-    if (!loggedUserEmail) {
+
+      if (!loggedUserEmail) {
         if (typeof supabaseClient !== "undefined" && typeof apresConnexionSupabase === "function") {
           supabaseClient.auth.getSession().then(({ data }) => apresConnexionSupabase(data.session));
         }
@@ -1700,7 +1700,7 @@
       }
 
       afficherSessionsPlanning();
-    }
+    // (pas de "}" orphelin ici : si la fonction parente avait un catch/finally, laisse-le juste après)
 
     function tenterConnexion(e) {
       if (e && e.preventDefault) e.preventDefault();
@@ -1708,26 +1708,6 @@
         return tenterConnexionSupabase(e);
       }
     }
-
-    function authentifierAvecIdentifiants(email, pin, silencieux) {
-      if (listeEleves.length === 0) {
-        if (!silencieux) alert("⏳ Chargement de la base en cours, réessayez dans 2 secondes.");
-        return;
-      }
-
-      const matchingMembers = listeEleves
-        .map((el, idx) => ({ el, idx }))
-        .filter(({ el }) => String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === email);
-
-      if (matchingMembers.length === 0) {
-        if (!silencieux) {
-          alert("❌ Adresse email introuvable dans la liste des adhérents du club.");
-        } else {
-          localStorage.removeItem("ssjj_auth_email");
-          localStorage.removeItem("ssjj_auth_pin");
-        }
-        return;
-      }
 
       const storedPins = matchingMembers
         .map(({ el }) => String(getVal(el, ['CODE_PIN'], '')).trim())
