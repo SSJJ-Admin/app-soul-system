@@ -1689,12 +1689,21 @@
   listeEcrituresCompta = (data && Array.isArray(data.ecritures)) ? data.ecritures : [];
   driveFilesPending = (data && Array.isArray(data.driveFilesPending)) ? data.driveFilesPending : [];
 
-  if (!loggedUserEmail) {
+if (!loggedUserEmail) {
     if (typeof supabaseClient !== "undefined" && typeof apresConnexionSupabase === "function") {
       supabaseClient.auth.getSession().then(({ data: sessionData }) => apresConnexionSupabase(sessionData.session));
     }
   } else {
-    if (typeof defaultIdx !== "undefined") {
+    const emailNorm = String(loggedUserEmail).trim().toLowerCase();
+    const list = Array.isArray(listeEleves) ? listeEleves : [];
+    const foundIdx = list.findIndex(el =>
+      String((typeof getVal === "function" ? getVal(el, ["EMAIL", "Email"], "") : el.EMAIL) || "")
+        .trim()
+        .toLowerCase() === emailNorm
+    );
+    const defaultIdx = foundIdx >= 0 ? foundIdx : 0;
+
+    if (list.length > 0) {
       currentEleveIndex = defaultIdx;
       const sel = document.getElementById("eleveSelect");
       const selProfil = document.getElementById("eleveSelectProfil");
@@ -1714,87 +1723,28 @@
     actualiserGraphiquesAnalytics();
   }
 
-  afficherSessionsPlanning();
+  if (typeof afficherSessionsPlanning === "function") afficherSessionsPlanning();
 }
-    
-      currentEleveIndex = defaultIdx;
-      document.getElementById("eleveSelect").value = String(defaultIdx);
-      document.getElementById("eleveSelectProfil").value = String(defaultIdx);
 
-      document.getElementById("authGateScreen").classList.add("hidden");
-      document.getElementById("authenticatedShell").classList.remove("hidden");
+async function deconnecterUtilisateur() {
+  loggedUserEmail = "";
+  loggedUserIsProf = false;
+  familyMemberIndices = [];
+  localStorage.removeItem("ssjj_auth_email");
+  localStorage.removeItem("ssjj_auth_pin");
 
-      appliquerDroitsSession();
-      reconstruireEspaceFamille();
-      changerEleve();
-      actualiserTableauComptaEtApprovals();
+  if (typeof supabaseClient !== "undefined") {
+    try { await supabaseClient.auth.signOut(); } catch (_) {}
+  }
 
-    async function enregistrerNouveauPin(e) {
-      e.preventDefault();
-      const email = document.getElementById("setupEmailInput").value.trim().toLowerCase();
-      const pin1 = document.getElementById("setupPin1").value.trim();
-      const pin2 = document.getElementById("setupPin2").value.trim();
-
-      if (!/^\d{4}$/.test(pin1)) {
-        alert("⚠️ Le code PIN doit contenir exactement 4 chiffres.");
-        return;
-      }
-      if (pin1 !== pin2) {
-        alert("⚠️ Les deux codes PIN ne correspondent pas.");
-        return;
-      }
-
-      const matchingMembers = listeEleves.filter(el =>
-        String(getVal(el, ['EMAIL', 'Email'], '')).trim().toLowerCase() === email
-      );
-
-      if (matchingMembers.length === 0) {
-        alert("❌ Cette adresse email n'est pas enregistrée dans le fichier des adhérents du club.");
-        return;
-      }
-
-      const btn = document.getElementById("btnSetupPinSubmit");
-      btn.disabled = true;
-      btn.textContent = "⏳ Enregistrement du PIN...";
-
-      try {
-        await fetch(GOOGLE_SHEETS_API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "setPin",
-            email: email,
-            pin: pin1
-          })
-        });
-
-        matchingMembers.forEach(el => {
-          el.CODE_PIN = pin1;
-          el.HAS_PIN = "OUI";
-        });
-
-        alert("✅ Votre Code PIN a été activé ! Connexion en cours...");
-        authentifierAvecIdentifiants(email, pin1, false);
-      } catch (err) {
-        alert("❌ Erreur réseau : " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "✅ Activer mon Code PIN & Entrer";
-      }
-    }
-
-    function deconnecterUtilisateur() {
-      loggedUserEmail = "";
-      loggedUserIsProf = false;
-      familyMemberIndices = [];
-      localStorage.removeItem("ssjj_auth_email");
-      localStorage.removeItem("ssjj_auth_pin");
-
-      document.getElementById("loginPinInput").value = "";
-      document.getElementById("authenticatedShell").classList.add("hidden");
-      document.getElementById("authGateScreen").classList.remove("hidden");
-    }
+  const passInput = document.getElementById("loginPasswordInput");
+  if (passInput) passInput.value = "";
+  document.getElementById("authenticatedShell")?.classList.add("hidden");
+  document.getElementById("authGateScreen")?.classList.remove("hidden");
+  if (typeof setAuthBanner === "function") {
+    setAuthBanner("Connectez-vous avec votre email et mot de passe.");
+  }
+}
 
     function appliquerDroitsSession() {
       const isProf = loggedUserIsProf;
