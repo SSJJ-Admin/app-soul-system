@@ -1724,18 +1724,23 @@ function tenterConnexion(e) {
       }
       localStorage.removeItem("ssjj_auth_pin");
 
+      const sourceEleves = Array.isArray(eleves) ? eleves : (Array.isArray(window.eleves) ? window.eleves : []);
+      const matchingMembers = sourceEleves
+        .map((el, idx) => ({ el, idx }))
+        .filter(({ el }) => String(getVal(el, ["EMAIL"], "")).trim().toLowerCase() === authEmail);
+
       const isProfAccount = (authEmail === "mh@soulsystem.net") || matchingMembers.some(({ el }) =>
         String(getVal(el, ["ROLE"], "")).toLowerCase().includes("prof") ||
         String(getVal(el, ["NOM"], "")).toLowerCase().includes("huambachano")
       );
-    
+
       loggedUserIsProf = isProfAccount;
       familyMemberIndices = matchingMembers.map(m => m.idx);
 
-      let defaultIdx = familyMemberIndices[0];
+      let defaultIdx = familyMemberIndices.length > 0 ? familyMemberIndices[0] : 0;
       if (!isProfAccount && familyMemberIndices.length > 1) {
         const parentEntry = matchingMembers.find(({ el }) => {
-          const age = calculerAge(getVal(el, ['DATE_NAISSANCE'], ''));
+          const age = typeof calculerAge === "function" ? calculerAge(getVal(el, ["DATE_NAISSANCE"], "")) : null;
           return age === null || age >= 18;
         });
         if (parentEntry) defaultIdx = parentEntry.idx;
