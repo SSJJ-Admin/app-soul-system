@@ -223,8 +223,17 @@
       setAuthBanner("✅ Lien envoyé si l'email existe.", true);
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      supabaseClient.auth.getSession().then(({ data }) => apresConnexionSupabase(data.session));
+    document.addEventListener("DOMContentLoaded", async () => {
+      document.getElementById("authGateScreen")?.classList.add("hidden");
+      document.getElementById("authenticatedShell")?.classList.add("hidden");
+
+      const { data } = await supabaseClient.auth.getSession();
+      if (!data?.session) {
+        document.getElementById("authGateScreen")?.classList.remove("hidden");
+        setAuthBanner("Connectez-vous avec votre email et mot de passe.");
+        return;
+      }
+      await apresConnexionSupabase(data.session);
     });
   </script>
 </head>
@@ -860,11 +869,11 @@
             </div>
 
             <div id="boxProfilMemberSwitch" class="hidden bg-carbone/70 p-3.5 rounded-xl border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <span class="text-gray-300 font-semibold">👤 Fiche affichée actuellement (Professeur) :</span>
-              <select id="eleveSelectProfil" onchange="synchroniserSelecteurProfil(this.value)" class="bg-anthracite border border-gold/40 rounded-lg px-3 py-1.5 text-gold font-bold focus:outline-none">
-                <option value="">Chargement...</option>
-              </select>
-            </div>
+  <span class="text-gray-300 font-semibold">👤 Fiche affichée actuellement <span id="profilFicheRoleLabel">(Professeur)</span> :</span>
+  <select id="eleveSelectProfil" onchange="synchroniserSelecteurProfil(this.value)" class="bg-anthracite border border-gold/40 rounded-lg px-3 py-1.5 text-gold font-bold focus:outline-none">
+    <option value="">Chargement...</option>
+  </select>
+</div>
 
             <!-- GESTION DU GRADE & ACTIVATION COMPTE (HEAD COACH UNIQUEMENT) -->
             <div id="boxGradeEditCoach" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
