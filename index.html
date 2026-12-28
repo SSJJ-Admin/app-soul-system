@@ -152,11 +152,19 @@
       if (selProfil) selProfil.value = String(parsed);
 
       const el = listeEleves[parsed];
-      const isFicheProf = /prof/i.test(String(el.ROLE || ""));
+      const role = String(el?.ROLE || el?.role || "").trim();
       const lbl = document.getElementById("profilFicheRoleLabel");
-      if (lbl) lbl.textContent = isFicheProf ? "(Professeur)" : "(Élève)";
+      if (lbl) lbl.textContent = /prof/i.test(role) ? "(Professeur)" : "(Élève)";
 
       if (typeof changerEleve === "function") changerEleve();
+    }
+    
+    function majLabelFicheRole() {
+      const el = Array.isArray(listeEleves) ? listeEleves[currentEleveIndex] : null;
+      const lbl = document.getElementById("profilFicheRoleLabel");
+      if (!el || !lbl) return;
+      const role = String(el.ROLE || el.role || "").trim();
+      lbl.textContent = /prof/i.test(role) ? "(Professeur)" : "(Élève)";
     }
 
     async function apresConnexionSupabase(session) {
