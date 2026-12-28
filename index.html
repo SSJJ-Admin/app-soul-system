@@ -95,13 +95,68 @@
       document.getElementById("resetPassForm")?.classList.toggle("hidden", mode !== "reset");
     }
 
-    function setAuthBanner(msg, ok = false) {
+   function setAuthBanner(msg, ok = false) {
       const el = document.getElementById("authStatusBanner");
       if (!el) return;
       el.textContent = msg;
       el.className = ok
         ? "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
         : "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30";
+    }
+
+    async function enregistrerEtChargerConnexions(session, isProf) {
+      if (!session?.user?.email) return;
+      const email = session.user.email.trim().toLowerCase();
+
+      await supabaseClient.from("connexions_log").insert({
+        user_id: session.user.id,
+        email,
+        role: isProf ? "Professeur" : "Élève"
+      });
+
+      const panel = document.getElementById("profConnexionsPanel");
+      const tbody = document.getElementById("profConnexionsBody");
+      if (!panel || !tbody) return;
+
+      if (!isProf) {
+        panel.classList.add("hidden");
+        tbody.innerHTML = "";
+        return;
+      }
+
+      panel.classList.remove("hidden");
+      const { data } = await supabaseClient
+        .from("connexions_log")
+        .select("email, role, connected_at")
+        .order("connected_at", { ascending: false })
+        .limit(50);
+
+      tbody.innerHTML = (data || []).map(row => {
+        const dt = new Date(row.connected_at).toLocaleString("fr-FR", {
+          dateStyle: "short",
+          timeStyle: "medium"
+        });
+        return `<tr><td class="py-2 pr-4">${row.email}</td><td class="py-2 pr-4">${row.role}</td><td class="py-2">${dt}</td></tr>`;
+      }).join("");
+    }
+
+    function synchroniserSelecteurProfil(idx) {
+      const parsed = Number(idx);
+      if (!Array.isArray(listeEleves) || !listeEleves[parsed]) return;
+
+      currentEleveIndex = parsed;
+
+      const selMain = document.getElementById("eleveSelect");
+      const selProfil = document.getElementById("eleveSelectProfil");
+      if (selMain) selMain.value = String(parsed);
+      if (selProfil) selProfil.value = String(parsed);
+
+      const el = listeEleves[parsed];
+      const isFicheProf = /prof/i.test(String(el.ROLE || ""));
+      const lbl = document.getElementById("profilFicheRoleLabel");
+      if (lbl) lbl.textContent = isFicheProf ? "(Professeur)" : "(Élève)";
+
+      if (typeof changerEleve === "function") changerEleve();
     }
 
     async function apresConnexionSupabase(session) {
@@ -139,6 +194,8 @@
       } else {
         window.loggedUserIsProf = isProf;
       }
+
+      await enregistrerEtChargerConnexions(session, isProf);
 
       if (typeof synchroniserSelectsCoach === "function") {
         synchroniserSelectsCoach();
