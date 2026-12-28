@@ -3222,7 +3222,6 @@ async function deconnecterUtilisateur() {
       document.querySelectorAll("#profilFicheRoleLabel").forEach(lbl => {
         lbl.textContent = estFicheProf ? "(Professeur)" : "(Élève)";
       });
-    }
       document.getElementById("selectBarrettesProf").value = String(barrettes);
 
       const p = document.getElementById("periodeSelector").value;
