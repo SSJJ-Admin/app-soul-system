@@ -1731,7 +1731,6 @@ async function deconnecterUtilisateur() {
   loggedUserIsProf = false;
   familyMemberIndices = [];
   localStorage.removeItem("ssjj_auth_email");
-  localStorage.removeItem("ssjj_auth_pin");
 
   if (typeof supabaseClient !== "undefined") {
     try { await supabaseClient.auth.signOut(); } catch (_) {}
@@ -1745,7 +1744,7 @@ async function deconnecterUtilisateur() {
     setAuthBanner("Connectez-vous avec votre email et mot de passe.");
   }
 }
-
+    
     function appliquerDroitsSession() {
       const isProf = loggedUserIsProf;
       const roleBadge = document.getElementById("roleBadgeHeader");
@@ -2303,7 +2302,6 @@ async function deconnecterUtilisateur() {
       if (!prenom || !nom || !dob) return;
 
       const parentEl = listeEleves[currentEleveIndex] || {};
-      const parentPin = localStorage.getItem("ssjj_auth_pin") || String(getVal(parentEl, ['CODE_PIN'], '')).trim();
       const age = calculerAge(dob);
       const categorie = (age !== null && age < 12) ? "Enfant" : ((age !== null && age < 16) ? "Ados" : "Adulte");
 
@@ -2324,8 +2322,7 @@ async function deconnecterUtilisateur() {
         STATUT_INSCRIPTION: "En attente",
         ROLE: "Élève",
         BLOQUE_COURS: "OUI",
-        BLOQUE_ACCES: "OUI",
-        CODE_PIN: parentPin
+        BLOQUE_ACCES: "OUI"
       };
 
       const btn = document.getElementById("btnSaveChildSubmit");
@@ -2359,34 +2356,26 @@ async function deconnecterUtilisateur() {
       }
     }
 
-    async function reinitialiserPinParProf() {
+    async function envoyerResetMotDePasseParProf() {
       if (!loggedUserIsProf) return;
       const el = listeEleves[currentEleveIndex];
       if (!el) return;
-      const prenom = getVal(el, ['PRENOM'], '');
-      const nom = getVal(el, ['NOM'], '');
-      const email = getVal(el, ['EMAIL'], '');
-      const currentPin = String(getVal(el, ['CODE_PIN'], '')).trim();
-
-      const nouveauPin = prompt(
-        `Gestion Code PIN pour ${prenom} ${nom} (${email || "Sans email"})\n` +
-        `PIN actuel : ${currentPin || "Non défini"}\n\n` +
-        `Entrez un nouveau code PIN à 4 chiffres :`,
-        currentPin || ""
-      );
-
-      if (nouveauPin === null) return;
-      if (!/^\d{4}$/.test(nouveauPin.trim())) {
-        alert("⚠️ Le code PIN doit comporter exactement 4 chiffres.");
+      const email = String(getVal(el, ['EMAIL'], '')).trim().toLowerCase();
+      if (!email) {
+        alert("⚠️ Cet adhérent n'a pas d'adresse email enregistrée.");
         return;
       }
 
-      const ok = await envoyerMiseAJourSheets({ CODE_PIN: nouveauPin.trim(), HAS_PIN: "OUI" }, null, "");
-      if (ok) {
-        alert(`🔑 Code PIN mis à jour (${nouveauPin.trim()}) pour ${prenom} ${nom}.`);
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) {
+        alert("❌ Erreur envoi lien : " + error.message);
+        return;
       }
+      alert(`✉️ Lien de réinitialisation envoyé à ${email}.`);
     }
-
+    
     // =========================================================
     // FICHE COACH & ANNIVERSAIRES
     // =========================================================
