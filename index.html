@@ -37,7 +37,7 @@
         const squareDataUrl = canvas.toDataURL('image/png');
         document.getElementById('appleTouchIcon').href = squareDataUrl;
 
-        const baseUrl = window.location.origin;
+       const baseUrl = window.location.origin;
         const manifest = {
           name: "Soul System JJ",
           short_name: "Soul System JJ",
@@ -46,9 +46,10 @@
           background_color: "#08090B",
           theme_color: "#D4AF37",
           icons: [{ src: squareDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
         link.href = URL.createObjectURL(blob);
         document.head.appendChild(link);
       };
@@ -57,6 +58,10 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://odrxvwzbtiokvxsjdynl.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kcnh2d3pidGlva3Z4c2pkeW5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NTQxMjIsImV4cCI6MjExNDAzMDEyMn0.TvBvNysdjkjMiBLWXAn2UXW5z8iy8Qek2pMWiFjCyGY";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     async function chargerElevesSupabase() {
       const { data, error } = await supabaseClient
         .from("eleves")
