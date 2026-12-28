@@ -799,7 +799,7 @@
               </select>
             </div>
 
-            <!-- GESTION DU GRADE, CODE PIN & ACTIVATION COMPTE (HEAD COACH UNIQUEMENT) -->
+            <!-- GESTION DU GRADE & ACTIVATION COMPTE (HEAD COACH UNIQUEMENT) -->
             <div id="boxGradeEditCoach" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
               
               <div class="bg-carbone/80 p-4 rounded-xl border border-gold/40 flex flex-col justify-between gap-3">
@@ -832,8 +832,8 @@
 
               <div class="bg-carbone/80 p-4 rounded-xl border border-red-500/30 flex flex-col justify-between gap-3">
                 <div>
-                  <h3 class="text-xs font-bold text-red-400 uppercase">2. Sécurité PIN, Facturation & Activation Manuelle</h3>
-                  <p class="text-[10px] text-gray-400">Activez manuellement un élève, offrez son inscription ou gérez son PIN</p>
+                  <h3 class="text-xs font-bold text-red-400 uppercase">2. Facturation & Activation Manuelle</h3>
+                  <p class="text-[10px] text-gray-400">Activez manuellement un élève, offrez son inscription ou gérez son accès</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <button onclick="ouvrirModalFacturation(currentEleveIndex)" class="px-3 py-2 rounded-lg font-extrabold bg-gold text-black hover:bg-gold-light transition">
@@ -845,8 +845,8 @@
                   <button id="btnToggleBloqueAcces" onclick="basculerBlocageMembre('BLOQUE_ACCES')" class="px-3 py-2 rounded-lg font-bold border transition">
                     🟢 Compte : Actif
                   </button>
-                  <button onclick="reinitialiserPinParProf()" class="px-3 py-2 rounded-lg font-bold bg-carbone border border-gold/40 text-gold hover:bg-gold/10 transition">
-                    🔑 PIN
+                  <button onclick="envoyerResetMotDePasseMembre()" class="px-3 py-2 rounded-lg font-bold bg-carbone border border-gold/40 text-gold hover:bg-gold/10 transition">
+                    ✉️ Reset MDP
                   </button>
                 </div>
               </div>
