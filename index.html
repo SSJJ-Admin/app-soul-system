@@ -257,8 +257,10 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kcnh2d3pidGlva3Z4c2pkeW5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NTQxMjIsImV4cCI6MjExNDAzMDEyMn0.TvBvNysdjkjMiBLWXAn2UXW5z8iy8Qek2pMWiFjCyGY";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     document.addEventListener("DOMContentLoaded", () => {
-      supabaseClient.auth.getSession().then(({ data }) => apresConnexionSupabase(data.session));
-    });
+  if (typeof supabaseClient !== "undefined" && typeof apresConnexionSupabase === "function") {
+    supabaseClient.auth.getSession().then(({ data }) => apresConnexionSupabase(data.session));
+  }
+});
   </script>
 
   <!-- ========================================================= -->
