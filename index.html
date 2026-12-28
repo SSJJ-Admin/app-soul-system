@@ -106,14 +106,81 @@
 
     async function apresConnexionSupabase(session) {
       if (!session) {
+        document.getElementById("authenticatedShell")?.classList.add("hidden");
+        document.getElementById("authGateScreen")?.classList.remove("hidden");
         setAuthBanner("Connectez-vous avec votre email et mot de passe.");
         return;
       }
-      document.getElementById("authGateScreen")?.classList.add("hidden");
+
       const eleves = await chargerElevesSupabase();
+      const userEmail = String(session.user?.email || "").trim().toLowerCase();
+
+      if (typeof listeEleves !== "undefined") {
+        listeEleves = eleves;
+      } else {
+        window.listeEleves = eleves;
+      }
+
+      if (typeof loggedUserEmail !== "undefined") {
+        loggedUserEmail = userEmail;
+      } else {
+        window.loggedUserEmail = userEmail;
+      }
+
+      const isProf =
+        userEmail === "mh@soulsystem.net" ||
+        eleves.some(el =>
+          String(el.EMAIL || "").trim().toLowerCase() === userEmail &&
+          /prof/i.test(String(el.ROLE || ""))
+        );
+
+      if (typeof loggedUserIsProf !== "undefined") {
+        loggedUserIsProf = isProf;
+      } else {
+        window.loggedUserIsProf = isProf;
+      }
+
+      if (typeof synchroniserSelectsCoach === "function") {
+        synchroniserSelectsCoach();
+      } else {
+        const opts = eleves
+          .map((el, idx) => `<option value="${idx}">${(el.PRENOM || "")} ${(el.NOM || "")}</option>`)
+          .join("");
+        const sel = document.getElementById("eleveSelect");
+        const selProfil = document.getElementById("eleveSelectProfil");
+        if (sel) sel.innerHTML = opts;
+        if (selProfil) selProfil.innerHTML = opts;
+      }
+
+      const foundIdx = eleves.findIndex(
+        el => String(el.EMAIL || "").trim().toLowerCase() === userEmail
+      );
+      const defaultIdx = foundIdx >= 0 ? foundIdx : 0;
+
+      if (typeof currentEleveIndex !== "undefined") {
+        currentEleveIndex = defaultIdx;
+      }
+      const sel = document.getElementById("eleveSelect");
+      const selProfil = document.getElementById("eleveSelectProfil");
+      if (sel && eleves.length > 0) sel.value = String(defaultIdx);
+      if (selProfil && eleves.length > 0) selProfil.value = String(defaultIdx);
+
+      document.getElementById("authGateScreen")?.classList.add("hidden");
+      document.getElementById("authenticatedShell")?.classList.remove("hidden");
+
       if (typeof initialiserAppAvecEleves === "function") {
         initialiserAppAvecEleves(eleves, session.user);
+        return;
       }
+
+      if (typeof appliquerDroitsSession === "function") appliquerDroitsSession();
+      if (typeof reconstruireEspaceFamille === "function") reconstruireEspaceFamille();
+      if (typeof changerEleve === "function") changerEleve();
+      if (typeof actualiserAlerteBarrettes === "function") actualiserAlerteBarrettes();
+      if (typeof verifierAnniversairesDuJour === "function") verifierAnniversairesDuJour();
+      if (typeof actualiserTableauComptaEtApprovals === "function") actualiserTableauComptaEtApprovals();
+      if (typeof actualiserGraphiquesAnalytics === "function") actualiserGraphiquesAnalytics();
+      if (typeof afficherSessionsPlanning === "function") afficherSessionsPlanning();
     }
 
     async function tenterConnexionSupabase(e) {
