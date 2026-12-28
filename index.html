@@ -1660,63 +1660,78 @@ if (typeof changerEleve === "function") changerEleve();
 }
     
     function traiterSheetsData(data) {
-      const badge = document.getElementById("syncStatusBadge");
-      const authBanner = document.getElementById("authStatusBanner");
-      const rawList = Array.isArray(data) ? data : (data && data.eleves ? data.eleves : []);
-      
-     if (rawList.length > 0) {
-        listeEleves = rawList.filter(e => getVal(e, ['NOM', 'PRENOM', 'Nom', 'Prenom']) !== "");
-        badge.textContent = `🟢 Connecté (${listeEleves.length} membres)`;
-        document.getElementById("totalElevesCount").textContent = `${listeEleves.length} inscrits`;
+  const badge = document.getElementById("syncStatusBadge");
+  const authBanner = document.getElementById("authStatusBanner");
+  const rawList = Array.isArray(data) ? data : (data && data.eleves ? data.eleves : []);
 
+  try {
+    if (rawList.length > 0) {
+      listeEleves = rawList.filter(e => getVal(e, ['NOM', 'PRENOM', 'Nom', 'Prenom']) !== "");
+      if (badge) badge.textContent = `🟢 Connecté (${listeEleves.length} membres)`;
+      const totalEl = document.getElementById("totalElevesCount");
+      if (totalEl) totalEl.textContent = `${listeEleves.length} inscrits`;
+
+      if (authBanner) {
         authBanner.textContent = "🟢 Base adhérents synchronisée — Connexion par email et mot de passe";
         authBanner.className = "text-center text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
+      }
 
-        const selectDash = document.getElementById("eleveSelect");
-        const selectProf = document.getElementById("eleveSelectProfil");
-        selectDash.innerHTML = "";
-        selectProf.innerHTML = "";
+      const selectDash = document.getElementById("eleveSelect");
+      const selectProf = document.getElementById("eleveSelectProfil");
+      if (selectDash) selectDash.innerHTML = "";
+      if (selectProf) selectProf.innerHTML = "";
 
-        listeEleves.forEach((eleve, index) => {
-          const prenom = getVal(eleve, ['PRENOM', 'Prenom'], '');
-          const nom = getVal(eleve, ['NOM', 'Nom'], '');
-          const ceinture = getVal(eleve, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
-          const barrettes = parseInt(getVal(eleve, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
-          const bCours = isOui(getVal(eleve, ['BLOQUE_COURS'], 'NON'));
-          const bAcces = isOui(getVal(eleve, ['BLOQUE_ACCES'], 'NON'));
-          const flag = bAcces ? " ⏳" : (bCours ? " ⚠️" : "");
-          const labelOpt = `${prenom} ${nom} — ${ceinture} (${barrettes} bar.)${flag}`;
+      listeEleves.forEach((eleve, index) => {
+        const prenom = getVal(eleve, ['PRENOM', 'Prenom'], '');
+        const nom = getVal(eleve, ['NOM', 'Nom'], '');
+        const ceinture = getVal(eleve, ['CEINTURE_ACTUELLE', 'CEINTURE'], 'Ceinture Blanche');
+        const barrettes = parseInt(getVal(eleve, ['BARRETTES', 'NOMBRE_BARRETTES'], 0)) || 0;
+        const bCours = isOui(getVal(eleve, ['BLOQUE_COURS'], 'NON'));
+        const bAcces = isOui(getVal(eleve, ['BLOQUE_ACCES'], 'NON'));
+        const flag = bAcces ? " ⏳" : (bCours ? " ⚠️" : "");
+        const labelOpt = `${prenom} ${nom} — ${ceinture} (${barrettes} bar.)${flag}`;
 
+        if (selectDash) {
           const opt1 = document.createElement("option");
           opt1.value = index;
           opt1.textContent = labelOpt;
           selectDash.appendChild(opt1);
+        }
 
+        if (selectProf) {
           const opt2 = document.createElement("option");
           opt2.value = index;
           opt2.textContent = labelOpt;
           selectProf.appendChild(opt2);
-        });
-
-       if (window.supabaseClient?.auth) {
-      window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
-        const session = sessionData?.session || null;
-        if (session?.user) {
-          if (typeof synchroniserProfilFamilleDepuisEmail === "function") {
-            synchroniserProfilFamilleDepuisEmail(session.user.email, Boolean(loggedUserIsProf));
-          }
-          reconstruireEspaceFamille();
-          changerEleve();
-          actualiserAlerteBarrettes();
-          verifierAnniversairesDuJour();
-          actualiserTableauComptaEtApprovals();
-          actualiserGraphiquesAnalytics();
         }
-        afficherSessionsPlanning();
       });
-    } else {
-      afficherSessionsPlanning();
+
+      if (window.supabaseClient?.auth) {
+        window.supabaseClient.auth.getSession().then(({ data: sessionData }) => {
+          const session = sessionData?.session || null;
+          if (session?.user) {
+            const isCoach = Boolean(loggedUserIsProf);
+            if (!isCoach && typeof synchroniserProfilFamilleDepuisEmail === "function") {
+              synchroniserProfilFamilleDepuisEmail(session.user.email, false);
+            }
+            reconstruireEspaceFamille();
+            if (isCoach && typeof synchroniserSelectsCoach === "function") {
+              synchroniserSelectsCoach();
+            }
+            changerEleve();
+            actualiserAlerteBarrettes();
+            verifierAnniversairesDuJour();
+            actualiserTableauComptaEtApprovals();
+            actualiserGraphiquesAnalytics();
+          }
+          afficherSessionsPlanning();
+        });
+      } else {
+        afficherSessionsPlanning();
+      }
     }
+  } finally {
+    window.__sheetsLoading = false;
   }
 }
 
