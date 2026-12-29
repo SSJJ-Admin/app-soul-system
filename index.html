@@ -3633,6 +3633,18 @@ const profAv = document.getElementById("profilePhotoDisplay");
     function actualiserGraphiquesAnalytics() {
       if (!loggedUserIsProf || listeEleves.length === 0) return;
 
+      const normaliserGenreAnalytics = (el) => {
+        const raw = typeof getNormalizedGender === "function" ? getNormalizedGender(el) : "";
+        const s = String(raw ?? "").trim().toLowerCase();
+        if (["hommes", "homme", "h", "m", "masculin"].includes(s)) return "Hommes";
+        if (["femmes", "femme", "f", "féminin", "feminin"].includes(s)) return "Femmes";
+
+        const fallback = String(el?.sexe ?? el?.genre ?? el?.SEXE ?? el?.GENRE ?? "").trim().toLowerCase();
+        if (["hommes", "homme", "h", "m", "masculin"].includes(fallback)) return "Hommes";
+        if (["femmes", "femme", "f", "féminin", "feminin"].includes(fallback)) return "Femmes";
+        return "Hommes";
+      };
+
       const ageLabels = ["Enfants (4-11 ans)", "Ados (12-15 ans)", "Adultes (16+ ans)"];
       const beltLabels = ["Blanche", "Bleue", "Violette", "Marron", "Noire"];
       const beltColors = ["#F8FAFC", "#2563EB", "#7C3AED", "#6D4C41", "#D4AF37"];
@@ -3643,7 +3655,10 @@ const profAv = document.getElementById("profilePhotoDisplay");
       const cityCounts = {};
 
       const crossGenreCity = {};
-      const crossGenreBelt = { "Hommes": { Blanche: 0, Bleue: 0, Violette: 0, Marron: 0, Noire: 0 }, "Femmes": { Blanche: 0, Bleue: 0, Violette: 0, Marron: 0, Noire: 0 } };
+      const crossGenreBelt = {
+        "Hommes": { Blanche: 0, Bleue: 0, Violette: 0, Marron: 0, Noire: 0 },
+        "Femmes": { Blanche: 0, Bleue: 0, Violette: 0, Marron: 0, Noire: 0 }
+      };
       const crossAgeBelt = {};
       ageLabels.forEach(a => crossAgeBelt[a] = { Blanche: 0, Bleue: 0, Violette: 0, Marron: 0, Noire: 0 });
       const crossAgeGenre = {};
@@ -3651,20 +3666,20 @@ const profAv = document.getElementById("profilePhotoDisplay");
 
       listeEleves.forEach(el => {
         const ageGrp = getAgeGroup(el);
-        const genre = getNormalizedGender(el);
+        const genre = normaliserGenreAnalytics(el);
         const belt = getNormalizedBelt(el);
         const city = getNormalizedCity(el);
 
-        ageCounts[ageGrp]++;
+        ageCounts[ageGrp] = (ageCounts[ageGrp] || 0) + 1;
         genreCounts[genre]++;
-        beltCounts[belt]++;
+        beltCounts[belt] = (beltCounts[belt] || 0) + 1;
         cityCounts[city] = (cityCounts[city] || 0) + 1;
 
         if (!crossGenreCity[city]) crossGenreCity[city] = { Hommes: 0, Femmes: 0 };
         crossGenreCity[city][genre]++;
 
-        crossGenreBelt[genre][belt]++;
-        crossAgeBelt[ageGrp][belt]++;
+        if (crossGenreBelt[genre] && belt in crossGenreBelt[genre]) crossGenreBelt[genre][belt]++;
+        if (crossAgeBelt[ageGrp] && belt in crossAgeBelt[ageGrp]) crossAgeBelt[ageGrp][belt]++;
         crossAgeGenre[ageGrp][genre]++;
       });
 
@@ -3727,7 +3742,7 @@ const profAv = document.getElementById("profilePhotoDisplay");
         options: { ...commonBarOptions, plugins: { legend: { display: false } } }
       });
 
-renderOrReplaceChart("chartCrossGenreCity", {
+      renderOrReplaceChart("chartCrossGenreCity", {
         type: 'bar',
         data: {
           labels: cities,
@@ -3777,7 +3792,7 @@ renderOrReplaceChart("chartCrossGenreCity", {
         options: commonBarOptions
       });
     }
-
+    
    function uploadPhotoProfil(event) {
   const file = event.target.files?.[0];
   if (!file) return;
