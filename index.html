@@ -326,14 +326,16 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
+      document.getElementById("authGateScreen")?.classList.add("hidden");
       document.getElementById("authenticatedShell")?.classList.add("hidden");
-      document.getElementById("authGateScreen")?.classList.remove("hidden");
 
-      try {
-        await supabaseClient.auth.signOut({ scope: "local" });
-      } catch (_) {}
-
-      setAuthBanner("Connectez-vous avec votre email et mot de passe.");
+      const { data } = await supabaseClient.auth.getSession();
+      if (!data?.session) {
+        document.getElementById("authGateScreen")?.classList.remove("hidden");
+        setAuthBanner("Connectez-vous avec votre email et mot de passe.");
+        return;
+      }
+      await apresConnexionSupabase(data.session);
     });
   </script>
 </head>
@@ -374,7 +376,7 @@
       color: #E2E8F0;
       font-family: system-ui, -apple-system, sans-serif;
     }
-
+    
     .gold-gradient-text {
       background: linear-gradient(135deg, #FFF099 0%, #D4AF37 50%, #AA820A 100%);
       -webkit-background-clip: text;
