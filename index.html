@@ -219,9 +219,8 @@
 
       if (typeof loggedUserEmail !== "undefined") {
         loggedUserEmail = userEmail;
-      } else {
-        window.loggedUserEmail = userEmail;
       }
+      window.loggedUserEmail = userEmail;
 
       const isProf =
         userEmail === "mh@soulsystem.net" ||
@@ -232,9 +231,8 @@
 
       if (typeof loggedUserIsProf !== "undefined") {
         loggedUserIsProf = isProf;
-      } else {
-        window.loggedUserIsProf = isProf;
       }
+      window.loggedUserIsProf = isProf;
 
       await enregistrerEtChargerConnexions(session, isProf);
 
@@ -244,16 +242,15 @@
         const opts = eleves
           .map((el, idx) => `<option value="${idx}">${(el.PRENOM || "")} ${(el.NOM || "")}</option>`)
           .join("");
-        const sel = document.getElementById("eleveSelect");
-        const selProfil = document.getElementById("eleveSelectProfil");
-        if (sel) sel.innerHTML = opts;
-        if (selProfil) selProfil.innerHTML = opts;
+        const selInit = document.getElementById("eleveSelect");
+        const selProfilInit = document.getElementById("eleveSelectProfil");
+        if (selInit) selInit.innerHTML = opts;
+        if (selProfilInit) selProfilInit.innerHTML = opts;
       }
 
       if (typeof mettreAJourBanniereRole === "function") {
         mettreAJourBanniereRole(Array.isArray(eleves) ? eleves.length : 0);
       }
-
       const foundIdx = eleves.findIndex(
         el => String(el.EMAIL || "").trim().toLowerCase() === userEmail
       );
@@ -272,9 +269,6 @@
 
       if (typeof initialiserAppAvecEleves === "function") {
         initialiserAppAvecEleves(eleves, session.user);
-        majLabelFicheRole();
-        if (typeof synchroniserAffichageFicheProfil === "function") synchroniserAffichageFicheProfil();
-        return;
       }
 
       if (typeof appliquerDroitsSession === "function") appliquerDroitsSession();
@@ -287,6 +281,9 @@
       if (typeof afficherSessionsPlanning === "function") afficherSessionsPlanning();
       majLabelFicheRole();
       if (typeof synchroniserAffichageFicheProfil === "function") synchroniserAffichageFicheProfil();
+      if (typeof mettreAJourBanniereRole === "function") {
+        mettreAJourBanniereRole(Array.isArray(eleves) ? eleves.length : 0);
+      }
     }
 
     async function tenterConnexionSupabase(e) {
