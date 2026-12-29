@@ -656,14 +656,14 @@
 
         <!-- BANDEAU GLOBAL : FICHE MEMBRE ACTIF (MÊME AFFICHAGE QUE DASHBOARD) -->
         <div id="ficheMembreActifGlobal" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-  <div class="card-luxe p-4 rounded-2xl flex items-stretch gap-5 overflow-hidden">
-    <img
-      id="activeCardAvatar"
-      src="https://ui-avatars.com/api/?name=Soul+System&background=D4AF37&color=000"
-      alt="Avatar membre actif"
-      class="w-28 sm:w-32 self-stretch min-h-[124px] shrink-0 rounded-2xl border-2 border-gold/70 object-cover block shadow-lg"
-      onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Soul+System&background=D4AF37&color=000';"
-    >
+          <div class="card-luxe p-4 rounded-2xl flex items-stretch gap-5 overflow-hidden">
+            <img
+              id="activeCardAvatar"
+              src="https://ui-avatars.com/api/?name=Soul+System&background=D4AF37&color=000"
+              alt="Avatar membre actif"
+              class="w-28 sm:w-32 self-stretch min-h-[124px] shrink-0 rounded-2xl border-2 border-gold/70 object-cover block shadow-lg"
+              onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Soul+System&background=D4AF37&color=000';"
+            >
 
     <div class="min-w-0 flex-1 flex flex-col items-center justify-between py-0.5">
       <div class="w-full max-w-[230px] text-center">
@@ -3926,17 +3926,19 @@ async function deconnecterUtilisateur() {
 document.addEventListener("DOMContentLoaded", function () {
   const wrap = document.getElementById("ficheMembreActifGlobal");
   if (!wrap) return;
-  const box = wrap.querySelector(".flex.items-center.space-x-4");
+
+  const box = wrap.querySelector(".flex.items-stretch.gap-5, .flex.items-center.space-x-4");
   if (!box) return;
 
   let img = document.getElementById("activeCardAvatar");
   if (!img) {
     img = document.createElement("img");
     img.id = "activeCardAvatar";
+    img.alt = "Avatar membre actif";
+    img.className = "w-28 sm:w-32 self-stretch min-h-[124px] shrink-0 rounded-2xl border-2 border-gold/70 object-cover block shadow-lg";
     box.prepend(img);
   }
 
-  img.className = "w-14 h-14 shrink-0 rounded-2xl border border-gold/60 object-cover block";
   img.style.display = "block";
   img.style.visibility = "visible";
   img.style.opacity = "1";
