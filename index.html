@@ -3781,6 +3781,37 @@ renderOrReplaceChart("chartCrossGenreCity", {
   reader.readAsDataURL(file);
 }
   </script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const wrap = document.getElementById("ficheMembreActifGlobal");
+  if (!wrap) return;
+  const box = wrap.querySelector(".flex.items-center.space-x-4");
+  if (!box) return;
+
+  let img = document.getElementById("activeCardAvatar");
+  if (!img) {
+    img = document.createElement("img");
+    img.id = "activeCardAvatar";
+    box.prepend(img);
+  }
+
+  img.className = "w-14 h-14 shrink-0 rounded-2xl border border-gold/60 object-cover block";
+  img.style.display = "block";
+  img.style.visibility = "visible";
+  img.style.opacity = "1";
+
+  const sync = () => {
+    const srcEl = document.getElementById("profilePhotoDisplay") || document.getElementById("headerAvatar");
+    const src = srcEl ? (srcEl.currentSrc || srcEl.getAttribute("src") || "") : "";
+    if (src && img.getAttribute("src") !== src) {
+      img.setAttribute("src", src);
+    }
+  };
+
+  sync();
+  setInterval(sync, 500);
+});
+</script>
 
 </body>
 </html>
