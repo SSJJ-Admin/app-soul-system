@@ -125,7 +125,7 @@
       return { nomComplet, role };
     }
 
-    async function enregistrerEtChargerConnexions(session, isProf) {
+   async function enregistrerEtChargerConnexions(session, isProf) {
       if (!session?.user?.email) return;
       const email = session.user.email.trim().toLowerCase();
       const identite = getIdentiteMembreParEmail(email);
@@ -185,18 +185,19 @@
       if (selProfil) selProfil.value = String(parsed);
 
       if (typeof changerEleve === "function") changerEleve();
-
-      const el = list[parsed];
-      const role = String(el?.ROLE || el?.role || el?.STATUT || "").trim();
-      const lbl = document.getElementById("profilFicheRoleLabel");
-      if (lbl) lbl.textContent = /prof/i.test(role) ? "(Professeur)" : "(Élève)";
+      majLabelFicheRole();
+      if (typeof synchroniserAffichageFicheProfil === "function") synchroniserAffichageFicheProfil();
     }
-    
+
     function majLabelFicheRole() {
-      const el = Array.isArray(listeEleves) ? listeEleves[currentEleveIndex] : null;
+      const list = Array.isArray(window.listeEleves)
+        ? window.listeEleves
+        : (typeof listeEleves !== "undefined" ? listeEleves : null);
+      const el = Array.isArray(list) ? list[currentEleveIndex] : null;
       const lbl = document.getElementById("profilFicheRoleLabel");
       if (!el || !lbl) return;
-      const role = String(el.ROLE || el.role || "").trim();
+
+      const role = String(el.ROLE || el.role || el.STATUT || "").trim();
       lbl.textContent = /prof/i.test(role) ? "(Professeur)" : "(Élève)";
     }
 
@@ -213,9 +214,8 @@
 
       if (typeof listeEleves !== "undefined") {
         listeEleves = eleves;
-      } else {
-        window.listeEleves = eleves;
       }
+      window.listeEleves = eleves;
 
       if (typeof loggedUserEmail !== "undefined") {
         loggedUserEmail = userEmail;
@@ -268,6 +268,8 @@
 
       if (typeof initialiserAppAvecEleves === "function") {
         initialiserAppAvecEleves(eleves, session.user);
+        majLabelFicheRole();
+        if (typeof synchroniserAffichageFicheProfil === "function") synchroniserAffichageFicheProfil();
         return;
       }
 
@@ -279,8 +281,10 @@
       if (typeof actualiserTableauComptaEtApprovals === "function") actualiserTableauComptaEtApprovals();
       if (typeof actualiserGraphiquesAnalytics === "function") actualiserGraphiquesAnalytics();
       if (typeof afficherSessionsPlanning === "function") afficherSessionsPlanning();
+      majLabelFicheRole();
+      if (typeof synchroniserAffichageFicheProfil === "function") synchroniserAffichageFicheProfil();
     }
-    
+
     async function tenterConnexionSupabase(e) {
       e.preventDefault();
       const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
@@ -310,7 +314,6 @@
         basculerModeAuth("login");
       }
     }
-
     async function envoyerResetSupabase(e) {
       e.preventDefault();
       const email = document.getElementById("resetEmailInput").value.trim().toLowerCase();
