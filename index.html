@@ -652,36 +652,36 @@
           <button onclick="basculerOnglet('analytics')" id="tabAnalytics" class="btnProfOnly hidden px-4 py-2 rounded-xl bg-carbone border border-gold/40 text-gold font-bold text-xs hover:bg-gold/10">📈 Analytics Club</button>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- ONGLET 1 : DASHBOARD & RADAR COMPLET DES 10 POINTS        -->
-        <!-- ========================================================= -->
-        <div id="sectionDashboard" class="space-y-8">
-          
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
-            <!-- CARTE 1 : PROFIL DYNAMIQUE DU MEMBRE ACTIF -->
-            <div class="card-luxe p-6 rounded-2xl flex flex-col justify-between">
-              <div>
-                <div class="flex justify-between items-center mb-3">
-                  <h2 class="text-xs font-semibold text-silver uppercase tracking-widest">Fiche Membre Actif</h2>
-                  <span id="activeCardBeltLabel" class="text-[11px] font-extrabold text-gold uppercase">Ceinture Blanche</span>
-                </div>
-                <div class="flex items-center space-x-4 mb-4">
-                  <img id="activeCardAvatar" src="https://ui-avatars.com/api/?name=Soul+System&background=D4AF37&color=000" class="w-14 h-14 rounded-2xl border border-gold/60 object-cover">
-                  <div>
-                    <h3 id="activeCardName" class="font-bold text-lg text-white">Chargement...</h3>
-                    <p id="activeCardSub" class="text-xs gold-gradient-text font-semibold">Synchronisation en cours</p>
-                  </div>
-                </div>
+       <!-- BANDEAU GLOBAL : FICHE MEMBRE ACTIF (MÊME AFFICHAGE QUE DASHBOARD) -->
+        <div id="ficheMembreActifGlobal" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <div class="card-luxe p-6 rounded-2xl flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-3">
+                <h2 class="text-xs font-semibold text-silver uppercase tracking-widest">Fiche Membre Actif</h2>
+                <span id="activeCardBeltLabel" class="text-[11px] font-extrabold text-gold uppercase">Ceinture Blanche</span>
               </div>
-
-              <div id="beltDisplayActive" class="w-full h-7 rounded belt-blanche relative flex items-center justify-end overflow-hidden shadow-inner">
-                <div id="beltTipActive" class="h-full w-16 bg-black flex items-center justify-evenly px-1.5 border-l border-white/20">
+              <div class="flex items-center space-x-4 mb-4">
+                <img id="activeCardAvatar" src="https://ui-avatars.com/api/?name=Soul+System&background=D4AF37&color=000" class="w-14 h-14 rounded-2xl border border-gold/60 object-cover">
+                <div>
+                  <h3 id="activeCardName" class="font-bold text-lg text-white">Chargement...</h3>
+                  <p id="activeCardSub" class="text-xs gold-gradient-text font-semibold">Synchronisation en cours</p>
                 </div>
               </div>
             </div>
 
-            <!-- CARTE 2 : ASSIDUITÉ & QUOTA PROCHAINE BARRETTE -->
+            <div id="beltDisplayActive" class="w-full h-7 rounded belt-blanche relative flex items-center justify-end overflow-hidden shadow-inner">
+              <div id="beltTipActive" class="h-full w-16 bg-black flex items-center justify-evenly px-1.5 border-l border-white/20">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 1 : DASHBOARD & RADAR COMPLET DES 10 POINTS        -->
+        <!-- ========================================================= -->
+        <div id="sectionDashboard" class="space-y-8">
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">            <!-- CARTE 2 : ASSIDUITÉ & QUOTA PROCHAINE BARRETTE -->
             <div class="card-luxe p-6 rounded-2xl flex flex-col justify-between">
               <div class="flex justify-between items-center mb-2">
                 <h2 class="text-xs font-semibold text-silver uppercase tracking-widest">Assiduité & Progression</h2>
@@ -3172,7 +3172,7 @@ async function deconnecterUtilisateur() {
       }
     }
 
-    // =========================================================
+   // =========================================================
     // AFFICHAGE FICHE MEMBRE ACTIF
     // =========================================================
     function changerEleve() {
@@ -3205,7 +3205,8 @@ async function deconnecterUtilisateur() {
       const avatarUrl = formatAvatarUrl(getVal(el, ['PHOTO', 'AVATAR'], ''), fullName);
       document.getElementById("headerAvatar").src = avatarUrl;
       document.getElementById("activeCardAvatar").src = avatarUrl;
-      document.getElementById("profilePhotoDisplay").src = avatarUrl;
+      const profPhoto = document.getElementById("profilePhotoDisplay");
+      if (profPhoto) profPhoto.src = avatarUrl;
 
       dessinerCeinture(ceintureRaw, barrettes);
       actualiserBoutonsBlocage(el);
@@ -3216,7 +3217,7 @@ async function deconnecterUtilisateur() {
       const pct = Math.min(100, Math.round((cours / cibleProchaineBarrette) * 100));
       document.getElementById("activeCardProgressText").textContent = `${cours} / ${cibleProchaineBarrette} cours`;
       document.getElementById("activeCardProgressBar").style.width = `${pct}%`;
-
+      
       document.getElementById("fieldPrenom").value = prenom;
       document.getElementById("fieldNom").value = nom;
       document.getElementById("fieldGenre").value = getNormalizedGender(el) === 'Femmes' ? 'Femme' : 'Homme';
