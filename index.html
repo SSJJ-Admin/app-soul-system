@@ -3212,47 +3212,53 @@ async function deconnecterUtilisateur() {
       const cours = parseInt(getVal(el, ['TOTAL_COURS', 'COURS'], 0)) || 0;
       const role = getVal(el, ['ROLE', 'Role'], 'Élève');
 
-      document.getElementById("headerAccountName").textContent = fullName;
-      document.getElementById("headerAccountEmail").textContent = loggedUserEmail || getVal(el, ['EMAIL'], '');
+      const setText = (id, val) => { const n = document.getElementById(id); if (n) n.textContent = val; };
+      const setValInput = (id, val) => { const n = document.getElementById(id); if (n) n.value = val; };
 
-      document.getElementById("activeCardName").textContent = fullName;
-      document.getElementById("activeCardSub").textContent = `${role} • ${barrettes} Barrette(s)`;
-      document.getElementById("activeCardBeltLabel").textContent = ceintureRaw.toLowerCase().includes('ceinture') ? ceintureRaw : `Ceinture ${ceintureRaw}`;
+      setText("headerAccountName", fullName);
+      setText("headerAccountEmail", loggedUserEmail || getVal(el, ['EMAIL'], ''));
+      setText("activeCardName", fullName);
+      setText("activeCardSub", `${role} • ${barrettes} Barrette(s)`);
+      setText("activeCardBeltLabel", ceintureRaw.toLowerCase().includes('ceinture') ? ceintureRaw : `Ceinture ${ceintureRaw}`);
 
-      const rawAvatar = getVal(el, ['PHOTO', 'AVATAR'], '');
+      const rawAvatar = String(getVal(el, ['PHOTO', 'AVATAR'], '') || '').trim();
       const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName || 'Soul System')}&background=D4AF37&color=000`;
       const avatarUrl = (typeof formatAvatarUrl === "function" ? formatAvatarUrl(rawAvatar, fullName) : rawAvatar) || fallbackAvatar;
 
       const headerAv = document.getElementById("headerAvatar");
       const activeAv = document.getElementById("activeCardAvatar");
       const profAv = document.getElementById("profilePhotoDisplay");
-      if (headerAv) headerAv.src = avatarUrl;
-      if (activeAv) activeAv.src = avatarUrl;
-      if (profAv) profAv.src = avatarUrl;
+
+      [headerAv, activeAv, profAv].forEach((img) => {
+        if (!img) return;
+        img.onerror = () => { img.onerror = null; img.src = fallbackAvatar; };
+        img.src = avatarUrl;
+      });
 
       dessinerCeinture(ceintureRaw, barrettes);
       actualiserBoutonsBlocage(el);
-      
-      document.getElementById("activeCardCourses").textContent = cours;
-      document.getElementById("activeCardHours").textContent = `${Math.round(cours * 1.5)} h`;
+
       const cibleProchaineBarrette = (barrettes + 1) * 25;
       const pct = Math.min(100, Math.round((cours / cibleProchaineBarrette) * 100));
-      document.getElementById("activeCardProgressText").textContent = `${cours} / ${cibleProchaineBarrette} cours`;
-      document.getElementById("activeCardProgressBar").style.width = `${pct}%`;
-      
-      document.getElementById("fieldPrenom").value = prenom;
-      document.getElementById("fieldNom").value = nom;
-      document.getElementById("fieldGenre").value = getNormalizedGender(el) === 'Femmes' ? 'Femme' : 'Homme';
-      document.getElementById("fieldDateNaissance").value = getVal(el, ['DATE_NAISSANCE'], '');
-      document.getElementById("fieldEmail").value = getVal(el, ['EMAIL', 'Email'], '');
-      document.getElementById("fieldTel").value = getVal(el, ['TELEPHONE', 'TEL'], '');
-      document.getElementById("fieldVille").value = getVal(el, ['VILLE'], '');
-      document.getElementById("fieldLicence").value = getVal(el, ['LICENCE_CFJJB', 'LICENCE'], 'En cours');
-      document.getElementById("fieldAdresse").value = getVal(el, ['ADRESSE'], '');
-      document.getElementById("fieldUrgence").value = getVal(el, ['URGENCE'], '');
-      document.getElementById("fieldAllergies").value = getVal(el, ['ALLERGIES'], 'Aucunes');
-      document.getElementById("fieldClubPrecedent").value = getVal(el, ['CLUB_PRECEDENT'], 'Aucun');
-      document.getElementById("fieldTotalCours").value = cours;
+      setText("activeCardCourses", cours);
+      setText("activeCardHours", `${Math.round(cours * 1.5)} h`);
+      setText("activeCardProgressText", `${cours} / ${cibleProchaineBarrette} cours`);
+      const progBar = document.getElementById("activeCardProgressBar");
+      if (progBar) progBar.style.width = `${pct}%`;
+
+      setValInput("fieldPrenom", prenom);
+      setValInput("fieldNom", nom);
+      setValInput("fieldGenre", getNormalizedGender(el) === 'Femmes' ? 'Femme' : 'Homme');
+      setValInput("fieldDateNaissance", getVal(el, ['DATE_NAISSANCE'], ''));
+      setValInput("fieldEmail", getVal(el, ['EMAIL', 'Email'], ''));
+      setValInput("fieldTel", getVal(el, ['TELEPHONE', 'TEL'], ''));
+      setValInput("fieldVille", getVal(el, ['VILLE'], ''));
+      setValInput("fieldLicence", getVal(el, ['LICENCE_CFJJB', 'LICENCE'], 'En cours'));
+      setValInput("fieldAdresse", getVal(el, ['ADRESSE'], ''));
+      setValInput("fieldUrgence", getVal(el, ['URGENCE'], ''));
+      setValInput("fieldAllergies", getVal(el, ['ALLERGIES'], 'Aucunes'));
+      setValInput("fieldClubPrecedent", getVal(el, ['CLUB_PRECEDENT'], 'Aucun'));
+      setValInput("fieldTotalCours", cours);
 
       const selectBelt = document.getElementById("selectCeintureProf");
       for (let opt of selectBelt.options) {
