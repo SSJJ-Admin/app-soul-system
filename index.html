@@ -1058,7 +1058,7 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-  <div class="flex flex-col items-center justify-center space-y-3 bg-carbone/60 p-4 rounded-xl border border-white/5">
+  <div id="boxPhotoProfil" class="flex flex-col items-center justify-center space-y-3 bg-carbone/60 p-4 rounded-xl border border-white/5">
     <img id="profilePhotoDisplay" src="https://ui-avatars.com/api/?name=Soul+System&background=D4AF37&color=000" class="w-28 h-28 rounded-2xl border-2 border-gold object-cover shadow-xl">
     <label id="btnUploadPhotoLabel" class="hidden cursor-pointer px-3 py-1.5 rounded-lg bg-gold/20 border border-gold text-gold text-xs font-bold hover:bg-gold hover:text-black transition">
       📷 Modifier Photo
@@ -3524,12 +3524,16 @@ const profAv = document.getElementById("profilePhotoDisplay");
       const ficheChamps = document.getElementById("ficheProfilChamps");
       if (ficheChamps) ficheChamps.classList.toggle("hidden", !estProfil);
 
-      const profAv = document.getElementById("profilePhotoDisplay");
-      const blocPhoto = profAv ? profAv.closest(".card-luxe") : null;
-      if (blocPhoto && !blocPhoto.contains(document.getElementById("ficheMembreActifGlobal"))) {
-        blocPhoto.classList.toggle("hidden", !estProfil);
-      }
+      const estProfil = nom === 'monprofil';
+      const ficheChamps = document.getElementById("ficheProfilChamps");
+      if (ficheChamps) ficheChamps.classList.toggle("hidden", !estProfil);
 
+      const boxPhoto = document.getElementById("boxPhotoProfil");
+      if (boxPhoto) {
+        boxPhoto.classList.toggle("hidden", !estProfil);
+        boxPhoto.style.display = estProfil ? "" : "none";
+      }
+      
       const saveFooter = document.getElementById("boxSaveProfilFooter");
       if (saveFooter) {
         const showFooter = estProfil && Boolean(loggedUserIsProf);
