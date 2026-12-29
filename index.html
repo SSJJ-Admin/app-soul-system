@@ -314,6 +314,7 @@
         basculerModeAuth("login");
       }
     }
+    
     async function envoyerResetSupabase(e) {
       e.preventDefault();
       const email = document.getElementById("resetEmailInput").value.trim().toLowerCase();
@@ -325,16 +326,14 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
-      document.getElementById("authGateScreen")?.classList.add("hidden");
       document.getElementById("authenticatedShell")?.classList.add("hidden");
+      document.getElementById("authGateScreen")?.classList.remove("hidden");
 
-      const { data } = await supabaseClient.auth.getSession();
-      if (!data?.session) {
-        document.getElementById("authGateScreen")?.classList.remove("hidden");
-        setAuthBanner("Connectez-vous avec votre email et mot de passe.");
-        return;
-      }
-      await apresConnexionSupabase(data.session);
+      try {
+        await supabaseClient.auth.signOut({ scope: "local" });
+      } catch (_) {}
+
+      setAuthBanner("Connectez-vous avec votre email et mot de passe.");
     });
   </script>
 </head>
