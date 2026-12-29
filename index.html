@@ -1941,6 +1941,16 @@ if (!loggedUserEmail) {
   if (typeof afficherSessionsPlanning === "function") afficherSessionsPlanning();
 }
 
+const formaterTelephone = (raw) => {
+  let s = String(raw ?? "").trim();
+  if (!s) return "";
+  const hasPlus = s.startsWith("+");
+  const digits = s.replace(/\D/g, "");
+  if (hasPlus) return `+${digits}`;
+  if (digits.length === 9 && /^[67]/.test(digits)) return `0${digits}`;
+  return digits;
+};
+
 async function deconnecterUtilisateur() {
   loggedUserEmail = "";
   loggedUserIsProf = false;
@@ -1982,7 +1992,7 @@ async function deconnecterUtilisateur() {
         el.classList.toggle("hidden", hide);
         el.style.display = displayValue;
       };
-
+      
       const sectionProfil = document.getElementById("sectionMonProfil");
       const onEstSurProfil = Boolean(sectionProfil && !sectionProfil.classList.contains("hidden"));
 
