@@ -3496,10 +3496,11 @@ async function deconnecterUtilisateur() {
       if (!loggedUserIsProf) return;
 
       const btn = document.getElementById("btnSaveProfil");
+      const sexeVal = document.getElementById("fieldGenre").value;
       const updates = {
         PRENOM: document.getElementById("fieldPrenom").value.trim(),
         NOM: document.getElementById("fieldNom").value.trim(),
-        GENRE: document.getElementById("fieldGenre").value,
+        SEXE: sexeVal,
         DATE_NAISSANCE: document.getElementById("fieldDateNaissance").value.trim(),
         EMAIL: document.getElementById("fieldEmail").value.trim(),
         TELEPHONE: document.getElementById("fieldTel").value.trim(),
@@ -3523,7 +3524,7 @@ async function deconnecterUtilisateur() {
         alert("✅ Fiche personnelle mise à jour !");
       }
     }
-
+      
     function basculerOnglet(nom) {
       if ((nom === 'analytics' || nom === 'compta') && !loggedUserIsProf) return;
 
