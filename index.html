@@ -3226,15 +3226,21 @@ async function deconnecterUtilisateur() {
       const avatarUrl = (typeof formatAvatarUrl === "function" ? formatAvatarUrl(rawAvatar, fullName) : rawAvatar) || fallbackAvatar;
 
       const headerAv = document.getElementById("headerAvatar");
-      const activeAv = document.getElementById("activeCardAvatar");
-      const profAv = document.getElementById("profilePhotoDisplay");
+const activeAv = document.getElementById("activeCardAvatar");
+const profAv = document.getElementById("profilePhotoDisplay");
 
-      [headerAv, activeAv, profAv].forEach((img) => {
-        if (!img) return;
-        img.onerror = () => { img.onerror = null; img.src = fallbackAvatar; };
-        img.src = avatarUrl;
-      });
-
+[headerAv, activeAv, profAv].forEach((img) => {
+  if (!img) return;
+  img.dataset.fallback = fallbackAvatar;
+  if (!img.dataset.errBound) {
+    img.dataset.errBound = "1";
+    img.addEventListener("error", () => {
+      if (img.src !== img.dataset.fallback) img.src = img.dataset.fallback;
+    });
+  }
+  if (img.src !== avatarUrl) img.src = avatarUrl;
+});
+      
       dessinerCeinture(ceintureRaw, barrettes);
       actualiserBoutonsBlocage(el);
 
