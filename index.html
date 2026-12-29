@@ -3444,7 +3444,8 @@ async function deconnecterUtilisateur() {
       if ((nom === 'analytics' || nom === 'compta') && !loggedUserIsProf) return;
 
       ["sectionDashboard", "sectionPlanning", "sectionMonProfil", "sectionClassement", "sectionCompta", "sectionAnalytics"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
+        const sec = document.getElementById(id);
+        if (sec) sec.classList.add("hidden");
       });
 
       ["tabDash", "tabPlan", "tabProf", "tabClass", "tabCompta", "tabAnalytics"].forEach(id => {
@@ -3457,25 +3458,42 @@ async function deconnecterUtilisateur() {
       const activeBtnClass = "px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs";
 
       if (nom === 'dashboard') {
-        document.getElementById("sectionDashboard").classList.remove("hidden");
-        document.getElementById("tabDash").className = activeBtnClass;
+        document.getElementById("sectionDashboard")?.classList.remove("hidden");
+        const tab = document.getElementById("tabDash");
+        if (tab) tab.className = activeBtnClass;
       } else if (nom === 'planning') {
-        document.getElementById("sectionPlanning").classList.remove("hidden");
-        document.getElementById("tabPlan").className = activeBtnClass;
+        document.getElementById("sectionPlanning")?.classList.remove("hidden");
+        const tab = document.getElementById("tabPlan");
+        if (tab) tab.className = activeBtnClass;
       } else if (nom === 'monprofil') {
-        document.getElementById("sectionMonProfil").classList.remove("hidden");
-        document.getElementById("tabProf").className = activeBtnClass;
+        document.getElementById("sectionMonProfil")?.classList.remove("hidden");
+        const tab = document.getElementById("tabProf");
+        if (tab) tab.className = activeBtnClass;
       } else if (nom === 'classement') {
-        document.getElementById("sectionClassement").classList.remove("hidden");
-        document.getElementById("tabClass").className = activeBtnClass;
+        document.getElementById("sectionClassement")?.classList.remove("hidden");
+        const tab = document.getElementById("tabClass");
+        if (tab) tab.className = activeBtnClass;
       } else if (nom === 'compta') {
-        document.getElementById("sectionCompta").classList.remove("hidden");
-        document.getElementById("tabCompta").className = activeBtnClass;
-        actualiserTableauComptaEtApprovals();
+        document.getElementById("sectionCompta")?.classList.remove("hidden");
+        const tab = document.getElementById("tabCompta");
+        if (tab) tab.className = activeBtnClass;
+        if (typeof actualiserTableauComptaEtApprovals === "function") actualiserTableauComptaEtApprovals();
       } else if (nom === 'analytics') {
-        document.getElementById("sectionAnalytics").classList.remove("hidden");
-        document.getElementById("tabAnalytics").className = activeBtnClass;
-        actualiserGraphiquesAnalytics();
+        document.getElementById("sectionAnalytics")?.classList.remove("hidden");
+        const tab = document.getElementById("tabAnalytics");
+        if (tab) tab.className = activeBtnClass;
+        if (typeof actualiserGraphiquesAnalytics === "function") actualiserGraphiquesAnalytics();
+      }
+
+      const estProfil = nom === 'monprofil';
+      const ficheChamps = document.getElementById("ficheProfilChamps");
+      if (ficheChamps) ficheChamps.classList.toggle("hidden", !estProfil);
+
+      const saveFooter = document.getElementById("boxSaveProfilFooter");
+      if (saveFooter) {
+        const showFooter = estProfil && Boolean(loggedUserIsProf);
+        saveFooter.classList.toggle("hidden", !showFooter);
+        saveFooter.style.display = showFooter ? "flex" : "none";
       }
     }
 
