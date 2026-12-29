@@ -1728,15 +1728,26 @@
       return s === "OUI" || s === "TRUE" || s === "1" || s === "YES";
     }
 
-    function formatAvatarUrl(rawUrl, fullName) {
-      if (rawUrl && String(rawUrl).includes("drive.google.com")) {
-        const match = String(rawUrl).match(/[-\w]{25,}/);
-        if (match) return `https://lh3.googleusercontent.com/d/${match[0]}`;
-      }
-      if (rawUrl && String(rawUrl).startsWith("http")) return rawUrl;
-      return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=D4AF37&color=000`;
-    }
+   function formatAvatarUrl(rawUrl, fullName) {
+      const safeName = encodeURIComponent(String(fullName || "Soul System").trim());
+      const fallback = `https://ui-avatars.com/api/?name=${safeName}&background=D4AF37&color=000`;
+      const raw = String(rawUrl || "").trim();
 
+      if (!raw) return fallback;
+
+      if (raw.includes("drive.google.com")) {
+        const match = raw.match(/[-\w]{25,}/);
+        if (match) return `https://drive.google.com/thumbnail?id=${match[0]}&sz=w400`;
+        return fallback;
+      }
+
+      if (/^https?:\/\//i.test(raw) || /^data:image\//i.test(raw)) {
+        return raw;
+      }
+
+      return fallback;
+    }
+    
     function parseBirthDate(dobStr) {
       if (!dobStr) return null;
       const s = String(dobStr).trim();
