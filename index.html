@@ -3208,7 +3208,17 @@ async function deconnecterUtilisateur() {
       }
     }
 
-   // =========================================================
+    function formaterDateInput(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      const d = new Date(s);
+      return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+    }
+
+    // =========================================================
     // AFFICHAGE FICHE MEMBRE ACTIF
     // =========================================================
     function changerEleve() {
@@ -3264,7 +3274,7 @@ async function deconnecterUtilisateur() {
       const tipEl = document.getElementById("beltTipActive");
       if (beltEl && tipEl) {
         const lowerBelt = ceintureRaw.toLowerCase();
-        beltEl.className = "w-full max-w-[230px] h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner ";
+        beltEl.className = "w-full h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner ";
         tipEl.className = "h-full w-16 flex items-center justify-evenly px-1.5 border-l border-white/20 ";
 
         if (lowerBelt.includes("noire") || lowerBelt.includes("black")) {
@@ -3289,7 +3299,7 @@ async function deconnecterUtilisateur() {
           tipEl.innerHTML += '<div class="w-1.5 h-4 bg-white rounded-xs shadow"></div>';
         }
       }
-      
+
       dessinerCeinture(ceintureRaw, barrettes);
       actualiserBoutonsBlocage(el);
 
@@ -3304,7 +3314,7 @@ async function deconnecterUtilisateur() {
       setValInput("fieldPrenom", prenom);
       setValInput("fieldNom", nom);
       setValInput("fieldGenre", getNormalizedGender(el) === 'Femmes' ? 'Femme' : 'Homme');
-      setValInput("fieldDateNaissance", getVal(el, ['DATE_NAISSANCE'], ''));
+      setValInput("fieldDateNaissance", formaterDateInput(getVal(el, ['DATE_NAISSANCE'], '')));
       setValInput("fieldEmail", getVal(el, ['EMAIL', 'Email'], ''));
       setValInput("fieldTel", getVal(el, ['TELEPHONE', 'TEL'], ''));
       setValInput("fieldVille", getVal(el, ['VILLE'], ''));
@@ -3321,7 +3331,8 @@ async function deconnecterUtilisateur() {
           selectBelt.value = opt.value;
           break;
         }
-      }      const estFicheProf = /prof/i.test(role);
+      }
+      const estFicheProf = /prof/i.test(role);
       document.querySelectorAll("#profilFicheRoleLabel").forEach(lbl => {
         lbl.textContent = estFicheProf ? "(Professeur)" : "(Élève)";
       });
