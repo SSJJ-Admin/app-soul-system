@@ -3767,22 +3767,19 @@ renderOrReplaceChart("chartCrossGenreCity", {
       });
     }
 
-    function uploadPhotoProfil(event) {
-      if (!loggedUserIsProf) return;
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const src = e.target.result;
-        const profAv = document.getElementById("profilePhotoDisplay");
-        const headerAv = document.getElementById("headerAvatar");
-        const activeAv = document.getElementById("activeCardAvatar");
-        if (profAv) profAv.src = src;
-        if (headerAv) headerAv.src = src;
-        if (activeAv) activeAv.src = src;
-      };
-      reader.readAsDataURL(file);
-    }
+   function uploadPhotoProfil(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const src = e.target.result;
+    ["profilePhotoDisplay", "headerAvatar", "activeCardAvatar"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.src = src;
+    });
+  };
+  reader.readAsDataURL(file);
+}
   </script>
 
 </body>
