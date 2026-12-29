@@ -3039,13 +3039,17 @@ async function deconnecterUtilisateur() {
     }
 
     async function envoyerMiseAJourPourEleve(el, updatesObj) {
+      const cleanUpdates = { ...(updatesObj || {}) };
+      delete cleanUpdates.GENRE;
+      delete cleanUpdates.genre;
+
       const payload = {
         action: "updateEleve",
         _rowIndex: el._rowIndex || null,
         email: getVal(el, ['EMAIL', 'Email', 'MAIL'], ''),
         nom: getVal(el, ['NOM', 'Nom'], ''),
         prenom: getVal(el, ['PRENOM', 'Prenom'], ''),
-        updates: updatesObj
+        updates: cleanUpdates
       };
 
       await fetch(GOOGLE_SHEETS_API_URL, {
@@ -3055,7 +3059,9 @@ async function deconnecterUtilisateur() {
         body: JSON.stringify(payload)
       });
 
-      Object.assign(el, updatesObj);
+      Object.assign(el, cleanUpdates);
+      delete el.GENRE;
+      delete el.genre;
     }
 
     async function envoyerMiseAJourSheets(updatesObj, btnElement, originalText) {
@@ -3065,7 +3071,7 @@ async function deconnecterUtilisateur() {
       const isProf = loggedUserIsProf;
       const badge = document.getElementById("syncStatusBadge");
 
-      if (isProf) {
+      if (isProf && badge) {
         badge.textContent = "⏳ Sauvegarde...";
         badge.className = "prof-only-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30";
       }
@@ -3077,7 +3083,7 @@ async function deconnecterUtilisateur() {
 
       try {
         await envoyerMiseAJourPourEleve(el, updatesObj);
-        if (isProf) {
+        if (isProf && badge) {
           badge.textContent = "✅ Enregistré";
           badge.className = "prof-only-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
         }
