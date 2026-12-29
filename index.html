@@ -3432,41 +3432,34 @@ async function deconnecterUtilisateur() {
     function dessinerCeinture(ceintureStr, nbBarrettes) {
       const beltEl = document.getElementById("beltDisplayActive");
       const tipEl = document.getElementById("beltTipActive");
-      const labelEl = document.getElementById("activeCardBeltLabel");
       if (!beltEl || !tipEl) return;
+      const lower = String(ceintureStr || "").toLowerCase();
+      
+      beltEl.className = "w-full max-w-[230px] h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner opacity-100 ";
+      tipEl.className = "h-full w-16 flex items-center justify-evenly px-1.5 border-l border-white/20 ";
 
-      const raw = String(ceintureStr || "").trim();
-      if (!raw) return;
-
-      const lower = raw.toLowerCase();
-      let beltClass = "belt-blanche";
-      let tipClass = "bg-black";
-      let labelText = "Ceinture Blanche";
-      let bgCss = "#f8fafc";
-      let tipBgCss = "#09090b";
-
-      if (lower.includes("noire") || lower.includes("black") || lower.includes("noir")) {
-        beltClass = "belt-noire";
-        tipClass = "bg-red-700";
-        labelText = "Ceinture Noire";
-        bgCss = "#111111";
-        tipBgCss = "#b91c1c";
+      if (lower.includes("noire") || lower.includes("black")) {
+        beltEl.className += "belt-noire";
+        tipEl.className += "bg-red-700";
       } else if (lower.includes("marron") || lower.includes("brown")) {
-        beltClass = "belt-marron";
-        labelText = "Ceinture Marron";
-        bgCss = "#5c3a21";
-        tipBgCss = "#09090b";
+        beltEl.className += "belt-marron";
+        tipEl.className += "bg-black";
       } else if (lower.includes("violet") || lower.includes("purple")) {
-        beltClass = "belt-violette";
-        labelText = "Ceinture Violette";
-        bgCss = "#5b21b6";
-        tipBgCss = "#09090b";
+        beltEl.className += "belt-violette";
+        tipEl.className += "bg-black";
       } else if (lower.includes("bleu") || lower.includes("blue")) {
-        beltClass = "belt-bleue";
-        labelText = "Ceinture Bleue";
-        bgCss = "#1d4ed8";
-        tipBgCss = "#09090b";
+        beltEl.className += "belt-bleue";
+        tipEl.className += "bg-black";
+      } else {
+        beltEl.className += "belt-blanche";
+        tipEl.className += "bg-black";
       }
+
+      tipEl.innerHTML = "";
+      for (let i = 0; i < nbBarrettes; i++) {
+        tipEl.innerHTML += '<div class="w-1.5 h-4 bg-white rounded-xs shadow"></div>';
+      }
+    }
 
       beltEl.className = `w-full max-w-[230px] h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner opacity-100 ${beltClass}`;
       beltEl.dataset.beltReady = "1";
