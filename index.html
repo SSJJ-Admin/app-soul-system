@@ -1137,7 +1137,7 @@
   </div>
 </div>
 
-<div id="boxSaveProfilFooter" class="hidden flex justify-end pt-4 border-t border-white/10">
+<div id="boxSaveProfilFooter" class="hidden flex justify-end pt-4 border-t border-white/10" style="display: none;">
   <button id="btnSaveProfil" onclick="sauvegarderProfilSheets()" class="px-5 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition">
     💾 Enregistrer les Modifications (Professeur)
   </button>
@@ -1975,14 +1975,10 @@ async function deconnecterUtilisateur() {
         }
       }
 
-      const setDisplay = (id, displayValue) => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = displayValue;
-      };
-
+      const onEstSurProfil = document.getElementById("sectionMonProfil") && !document.getElementById("sectionMonProfil").classList.contains("hidden");
       setDisplay("coachNotificationBox", isProf ? "flex" : "none");
       setDisplay("boxCreateEvent", isProf ? "block" : "none");
-      setDisplay("boxSaveProfilFooter", isProf ? "flex" : "none");
+      setDisplay("boxSaveProfilFooter", (isProf && onEstSurProfil) ? "flex" : "none");
       setDisplay("btnUploadPhotoLabel", isProf ? "inline-block" : "none");
 
       setDisplay("boxSelectEleve", isProf ? "flex" : "none");
