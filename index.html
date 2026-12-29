@@ -201,7 +201,7 @@
       lbl.textContent = /prof/i.test(role) ? "(Professeur)" : "(Élève)";
     }
 
-    async function apresConnexionSupabase(session) {
+   async function apresConnexionSupabase(session) {
       if (!session) {
         document.getElementById("authenticatedShell")?.classList.add("hidden");
         document.getElementById("authGateScreen")?.classList.remove("hidden");
@@ -249,6 +249,11 @@
         if (sel) sel.innerHTML = opts;
         if (selProfil) selProfil.innerHTML = opts;
       }
+
+      if (typeof mettreAJourBanniereRole === "function") {
+        mettreAJourBanniereRole(Array.isArray(eleves) ? eleves.length : 0);
+      }
+    }
 
       const foundIdx = eleves.findIndex(
         el => String(el.EMAIL || "").trim().toLowerCase() === userEmail
@@ -671,8 +676,8 @@
       </div>
 
       <div class="mt-3 w-full max-w-[230px] flex flex-col items-center">
-        <span id="activeCardBeltLabel" class="block text-[11px] font-extrabold text-gold uppercase mb-1 text-center">Ceinture Blanche</span>
-        <div id="beltDisplayActive" class="w-full h-7 rounded belt-blanche relative flex items-center justify-end overflow-hidden shadow-inner">
+        <span id="activeCardBeltLabel" class="block text-[11px] font-extrabold text-gold uppercase mb-1 text-center">Grade en cours...</span>
+        <div id="beltDisplayActive" class="w-full h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner opacity-0 transition-opacity duration-150">
           <div id="beltTipActive" class="h-full w-16 bg-black flex items-center justify-evenly px-1.5 border-l border-white/20">
           </div>
         </div>
@@ -1972,15 +1977,27 @@ async function deconnecterUtilisateur() {
     function appliquerDroitsSession() {
       const isProf = Boolean(loggedUserIsProf);
       const roleBadge = document.getElementById("roleBadgeHeader");
+      const membersBadge = document.getElementById("connectedMembersBadge");
 
       if (roleBadge) {
         if (isProf) {
           roleBadge.textContent = "👑 Professeur (Head Coach)";
           roleBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gold text-black uppercase";
         } else {
-          const nbFamille = Array.isArray(familyMemberIndices) ? familyMemberIndices.length : 0;
-          roleBadge.textContent = nbFamille > 1 ? "👨‍👧‍👦 Compte Famille" : "🥋 Compte Élève";
+          roleBadge.textContent = "🎓 Student";
           roleBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase";
+        }
+      }
+
+      if (membersBadge) {
+        const nbMembres = Array.isArray(eleves) ? eleves.length : 0;
+        if (isProf) {
+          membersBadge.classList.remove("hidden");
+          membersBadge.style.display = "";
+          membersBadge.textContent = `● Connecté (${nbMembres} membres)`;
+        } else {
+          membersBadge.classList.add("hidden");
+          membersBadge.style.display = "none";
         }
       }
 
@@ -1994,7 +2011,7 @@ async function deconnecterUtilisateur() {
       
       const sectionProfil = document.getElementById("sectionMonProfil");
       const onEstSurProfil = Boolean(sectionProfil && !sectionProfil.classList.contains("hidden"));
-
+      
       setElDisplay("coachNotificationBox", isProf ? "flex" : "none");
       setElDisplay("boxCreateEvent", isProf ? "block" : "none");
       setElDisplay("boxSaveProfilFooter", (isProf && onEstSurProfil) ? "flex" : "none");
@@ -3276,7 +3293,7 @@ async function deconnecterUtilisateur() {
       const tipEl = document.getElementById("beltTipActive");
       if (beltEl && tipEl) {
         const lowerBelt = ceintureRaw.toLowerCase();
-        beltEl.className = "w-full h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner ";
+        beltEl.className = "w-full h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner opacity-100 ";
         tipEl.className = "h-full w-16 flex items-center justify-evenly px-1.5 border-l border-white/20 ";
 
         if (lowerBelt.includes("noire") || lowerBelt.includes("black")) {
@@ -3303,6 +3320,9 @@ async function deconnecterUtilisateur() {
       }
 
       dessinerCeinture(ceintureRaw, barrettes);
+      if (typeof mettreAJourBanniereRole === "function") {
+        mettreAJourBanniereRole(Array.isArray(listeEleves) ? listeEleves.length : 0);
+      }
       actualiserBoutonsBlocage(el);
 
       const cibleProchaineBarrette = (barrettes + 1) * 25;
@@ -3366,18 +3386,39 @@ async function deconnecterUtilisateur() {
       afficherSessionsPlanning();
     }
 
-    function verifierSuspensionCompte(el) {
+   function verifierSuspensionCompte(el) {
       const suspendu = !loggedUserIsProf && el && isOui(getVal(el, ['BLOQUE_ACCES'], 'NON'));
       document.getElementById("blockedAccountOverlay").style.display = suspendu ? 'block' : 'none';
       document.getElementById("mainAppContainer").style.display = suspendu ? 'none' : 'block';
     }
 
+    function mettreAJourBanniereRole(nbMembres = 0) {
+      const roleBadge = document.getElementById("roleBadgeHeader");
+      const membersBadge = document.getElementById("connectedMembersBadge");
+
+      if (roleBadge) {
+        roleBadge.innerHTML = loggedUserIsProf
+          ? "🥋 Professeur (Head Coach)"
+          : "🎓 Student";
+      }
+
+      if (membersBadge) {
+        if (loggedUserIsProf) {
+          membersBadge.classList.remove("hidden");
+          membersBadge.textContent = `● Connecté (${nbMembres} membres)`;
+        } else {
+          membersBadge.classList.add("hidden");
+        }
+      }
+    }
+
     function dessinerCeinture(ceintureStr, nbBarrettes) {
       const beltEl = document.getElementById("beltDisplayActive");
       const tipEl = document.getElementById("beltTipActive");
-      const lower = ceintureStr.toLowerCase();
-
-      beltEl.className = "w-full h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner ";
+      if (!beltEl || !tipEl) return;
+      const lower = String(ceintureStr || "").toLowerCase();
+      
+      beltEl.className = "w-full max-w-[230px] h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner opacity-100 ";
       tipEl.className = "h-full w-16 flex items-center justify-evenly px-1.5 border-l border-white/20 ";
 
       if (lower.includes("noire") || lower.includes("black")) {
