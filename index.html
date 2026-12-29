@@ -3233,6 +3233,27 @@ async function deconnecterUtilisateur() {
       return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
     }
 
+    function mettreAJourBanniereRole(nbMembres = 0) {
+      const roleBadge = document.getElementById("roleBadgeHeader");
+      const membersBadge = document.getElementById("connectedMembersBadge");
+      const isProf = typeof loggedUserIsProf !== "undefined" ? Boolean(loggedUserIsProf) : Boolean(window.loggedUserIsProf);
+
+      if (roleBadge) {
+        roleBadge.innerHTML = isProf
+          ? "🥋 Professeur (Head Coach)"
+          : "🎓 Student";
+      }
+
+      if (membersBadge) {
+        if (isProf) {
+          membersBadge.classList.remove("hidden");
+          membersBadge.textContent = `● Connecté (${nbMembres} membres)`;
+        } else {
+          membersBadge.classList.add("hidden");
+        }
+      }
+    }
+
     // =========================================================
     // AFFICHAGE FICHE MEMBRE ACTIF
     // =========================================================
