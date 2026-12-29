@@ -253,7 +253,6 @@
       if (typeof mettreAJourBanniereRole === "function") {
         mettreAJourBanniereRole(Array.isArray(eleves) ? eleves.length : 0);
       }
-    }
 
       const foundIdx = eleves.findIndex(
         el => String(el.EMAIL || "").trim().toLowerCase() === userEmail
