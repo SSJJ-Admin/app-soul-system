@@ -3524,6 +3524,12 @@ const profAv = document.getElementById("profilePhotoDisplay");
       const ficheChamps = document.getElementById("ficheProfilChamps");
       if (ficheChamps) ficheChamps.classList.toggle("hidden", !estProfil);
 
+      const profAv = document.getElementById("profilePhotoDisplay");
+      const blocPhoto = profAv ? profAv.closest(".card-luxe") : null;
+      if (blocPhoto && !blocPhoto.contains(document.getElementById("ficheMembreActifGlobal"))) {
+        blocPhoto.classList.toggle("hidden", !estProfil);
+      }
+
       const saveFooter = document.getElementById("boxSaveProfilFooter");
       if (saveFooter) {
         const showFooter = estProfil && Boolean(loggedUserIsProf);
