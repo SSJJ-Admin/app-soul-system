@@ -1975,18 +1975,28 @@ async function deconnecterUtilisateur() {
         }
       }
 
-      const onEstSurProfil = document.getElementById("sectionMonProfil") && !document.getElementById("sectionMonProfil").classList.contains("hidden");
-      setDisplay("coachNotificationBox", isProf ? "flex" : "none");
-      setDisplay("boxCreateEvent", isProf ? "block" : "none");
-      setDisplay("boxSaveProfilFooter", (isProf && onEstSurProfil) ? "flex" : "none");
-      setDisplay("btnUploadPhotoLabel", isProf ? "inline-block" : "none");
+      const setElDisplay = (id, displayValue) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const hide = displayValue === "none";
+        el.classList.toggle("hidden", hide);
+        el.style.display = displayValue;
+      };
 
-      setDisplay("boxSelectEleve", isProf ? "flex" : "none");
-      setDisplay("boxProfilMemberSwitch", isProf ? "flex" : "none");
-      setDisplay("boxHeadCoachCardStudent", isProf ? "none" : "flex");
-      setDisplay("studentCoachProfileSection", isProf ? "none" : "block");
-      setDisplay("familyManagementCard", isProf ? "none" : "block");
+      const sectionProfil = document.getElementById("sectionMonProfil");
+      const onEstSurProfil = Boolean(sectionProfil && !sectionProfil.classList.contains("hidden"));
 
+      setElDisplay("coachNotificationBox", isProf ? "flex" : "none");
+      setElDisplay("boxCreateEvent", isProf ? "block" : "none");
+      setElDisplay("boxSaveProfilFooter", (isProf && onEstSurProfil) ? "flex" : "none");
+      setElDisplay("btnUploadPhotoLabel", isProf ? "inline-block" : "none");
+
+      setElDisplay("boxSelectEleve", isProf ? "flex" : "none");
+      setElDisplay("boxProfilMemberSwitch", isProf ? "flex" : "none");
+      setElDisplay("boxHeadCoachCardStudent", isProf ? "none" : "flex");
+      setElDisplay("studentCoachProfileSection", isProf ? "none" : "block");
+      setElDisplay("familyManagementCard", isProf ? "none" : "block");
+      
       const gradeBox = document.getElementById("boxGradeEditCoach");
       if (gradeBox) {
         gradeBox.classList.toggle("prof-grade-allowed", isProf);
