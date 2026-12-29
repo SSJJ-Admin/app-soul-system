@@ -446,30 +446,48 @@
       </div>
 
       <!-- FORMULAIRE 1 : CONNEXION -->
-      <form id="loginForm" onsubmit="tenterConnexionSupabase(event)" class="space-y-4">
-        <div>
-          <label for="loginEmailInput" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Adresse Email enregistrée au club</label>
-          <input type="email" id="loginEmailInput" name="email" required autocomplete="username" placeholder="exemple@domaine.com" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
-        </div>
+<form id="loginForm" method="post" action="#" onsubmit="tenterConnexionSupabase(event)" class="space-y-4">
+  <div>
+    <label for="loginEmailInput" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Adresse Email enregistrée au club</label>
+    <input
+      type="email"
+      id="loginEmailInput"
+      name="username"
+      required
+      autocomplete="username"
+      inputmode="email"
+      placeholder="exemple@domaine.com"
+      class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold"
+    >
+  </div>
 
-        <div>
-          <label for="loginPasswordInput" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Mot de passe</label>
-          <input type="password" id="loginPasswordInput" name="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold">
-        </div>
+  <div>
+    <label for="loginPasswordInput" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Mot de passe</label>
+    <input
+      type="password"
+      id="loginPasswordInput"
+      name="password"
+      required
+      minlength="6"
+      autocomplete="current-password"
+      placeholder="••••••••"
+      class="w-full bg-carbone border border-gold/40 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-gold"
+    >
+  </div>
 
-        <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-xl bg-gold text-black font-extrabold text-xs uppercase tracking-wider hover:bg-gold-light transition shadow-lg">
-          🔐 Se Connecter à mon Espace
-        </button>
+  <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-xl bg-gold text-black font-extrabold text-xs uppercase tracking-wider hover:bg-gold-light transition shadow-lg">
+    🔐 Se Connecter à mon Espace
+  </button>
 
-        <div class="flex items-center justify-between pt-1 text-xs">
-          <button type="button" onclick="basculerModeAuth('signup')" class="text-gold hover:underline font-semibold">
-            Activer mon compte →
-          </button>
-          <button type="button" onclick="basculerModeAuth('reset')" class="text-gray-400 hover:text-white font-semibold">
-            Mot de passe oublié ?
-          </button>
-        </div>
-      </form>
+  <div class="flex items-center justify-between pt-1 text-xs">
+    <button type="button" onclick="basculerModeAuth('signup')" class="text-gold hover:underline font-semibold">
+      Activer mon compte →
+    </button>
+    <button type="button" onclick="basculerModeAuth('reset')" class="text-gray-400 hover:text-white font-semibold">
+      Mot de passe oublié ?
+    </button>
+  </div>
+</form>
       
       <!-- FORMULAIRE 2 : CRÉATION DE COMPTE / ACTIVATION -->
       <form id="signupForm" onsubmit="activerCompteSupabase(event)" class="hidden space-y-4">
@@ -3442,25 +3460,42 @@ async function deconnecterUtilisateur() {
       let beltClass = "belt-blanche";
       let tipClass = "bg-black";
       let labelText = "Ceinture Blanche";
+      let bgCss = "#f8fafc";
+      let tipBgCss = "#09090b";
 
-      if (lower.includes("noire") || lower.includes("black")) {
+      if (lower.includes("noire") || lower.includes("black") || lower.includes("noir")) {
         beltClass = "belt-noire";
         tipClass = "bg-red-700";
         labelText = "Ceinture Noire";
+        bgCss = "#111111";
+        tipBgCss = "#b91c1c";
       } else if (lower.includes("marron") || lower.includes("brown")) {
         beltClass = "belt-marron";
         labelText = "Ceinture Marron";
+        bgCss = "#5c3a21";
+        tipBgCss = "#09090b";
       } else if (lower.includes("violet") || lower.includes("purple")) {
         beltClass = "belt-violette";
         labelText = "Ceinture Violette";
+        bgCss = "#5b21b6";
+        tipBgCss = "#09090b";
       } else if (lower.includes("bleu") || lower.includes("blue")) {
         beltClass = "belt-bleue";
         labelText = "Ceinture Bleue";
+        bgCss = "#1d4ed8";
+        tipBgCss = "#09090b";
       }
 
       beltEl.className = `w-full max-w-[230px] h-7 rounded relative flex items-center justify-end overflow-hidden shadow-inner opacity-100 ${beltClass}`;
       beltEl.dataset.beltReady = "1";
+      beltEl.style.backgroundImage = "none";
+      beltEl.style.background = bgCss;
+      beltEl.style.backgroundColor = bgCss;
+
       tipEl.className = `h-full w-16 flex items-center justify-evenly px-1.5 border-l border-white/20 ${tipClass}`;
+      tipEl.style.backgroundImage = "none";
+      tipEl.style.background = tipBgCss;
+      tipEl.style.backgroundColor = tipBgCss;
 
       const nb = Math.min(4, Math.max(0, parseInt(nbBarrettes, 10) || 0));
       tipEl.innerHTML = '<div class="w-1.5 h-4 bg-white rounded-xs shadow"></div>'.repeat(nb);
